@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="APLH Revision">
+<title>APLH Revision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0d0d0d;--white:#fafaf8;--grey:#8a8a8a;--light:#f0f0ec;--border:#e0e0d8;--correct:#2d6a4f;--correct-bg:#d8f3dc;--wrong:#c1121f;--wrong-bg:#ffe0e0;--info-bg:#e8f4fd;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Inter',sans-serif;background:var(--white);color:var(--black);min-height:100vh;}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--white);}
+.screen{display:none;}.screen.active{display:block;}
+
+/* HOME */
+.home-header{padding:2.5rem 1.75rem 1rem;}
+.home-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:0.5rem;}
+.home-title{font-family:'Fraunces',serif;font-size:42px;line-height:1.1;margin-bottom:0.25rem;}
+.home-sub{font-size:15px;color:var(--grey);margin-bottom:2rem;}
+.home-nav{display:flex;gap:10px;padding:0 1.75rem;margin-bottom:2rem;}
+.home-nav-btn{flex:1;padding:12px;border:1.5px solid var(--border);border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;background:none;color:var(--grey);transition:all 0.15s;text-align:center;}
+.home-nav-btn.active{background:var(--black);color:var(--white);border-color:var(--black);}
+.unit-list{padding:0 1.75rem 6rem;}
+.unit-card{border-top:1.5px solid var(--border);padding:1.25rem 0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+.unit-card:last-child{border-bottom:1.5px solid var(--border);}
+.unit-num{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey);margin-bottom:4px;}
+.unit-title{font-family:'Fraunces',serif;font-size:20px;color:var(--black);}
+.unit-arrow{font-size:20px;color:var(--grey);}
+
+/* NOTES PAGE */
+.notes-header{padding:1.5rem 1.75rem 0;display:flex;align-items:flex-start;justify-content:space-between;}
+.back-btn{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--grey);background:none;border:1.5px solid var(--border);border-radius:100px;padding:6px 14px;cursor:pointer;font-family:'Inter',sans-serif;}
+.lang-btn{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:1.5px solid var(--border);background:none;color:var(--grey);padding:5px 12px;cursor:pointer;font-family:'Inter',sans-serif;border-radius:100px;}
+.lang-btn.zh{background:var(--black);color:var(--white);border-color:var(--black);}
+.notes-content{padding:1.5rem 1.75rem 6rem;}
+.notes-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:0.5rem;}
+.notes-title{font-family:'Fraunces',serif;font-size:36px;line-height:1.1;margin-bottom:2rem;}
+.note-section{border-top:1.5px solid var(--border);padding:1.5rem 0;}
+.note-section:last-child{border-bottom:1.5px solid var(--border);}
+.note-heading{font-family:'Fraunces',serif;font-size:20px;color:var(--black);margin-bottom:0.75rem;}
+.note-body{font-size:16px;line-height:1.8;color:#2a2a2a;font-weight:300;}
+.note-body-zh{font-size:15px;line-height:1.8;color:var(--grey);margin-top:0.75rem;display:none;font-weight:300;}
+.key-fact{background:var(--light);border-left:3px solid var(--black);padding:10px 14px;margin:10px 0;font-size:14px;font-weight:600;}
+.key-fact-zh{background:var(--light);border-left:3px solid var(--grey);padding:10px 14px;margin:10px 0;font-size:13px;color:var(--grey);display:none;}
+
+/* QUIZ PAGE */
+.quiz-setup{padding:2rem 1.75rem;}
+.quiz-title{font-family:'Fraunces',serif;font-size:36px;margin-bottom:0.5rem;}
+.quiz-sub{font-size:15px;color:var(--grey);margin-bottom:2rem;line-height:1.6;}
+.quiz-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey);margin-bottom:10px;display:block;}
+.quiz-slider{width:100%;margin-bottom:0.5rem;accent-color:var(--black);}
+.quiz-count{font-family:'Fraunces',serif;font-size:32px;margin-bottom:1.5rem;}
+.quiz-start-btn{width:100%;padding:18px;background:var(--black);color:var(--white);border:none;font-size:15px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'Inter',sans-serif;margin-top:1rem;}
+.quiz-topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5rem;}
+.quiz-topic-btn{padding:8px 10px;border:1.5px solid var(--border);border-radius:4px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;text-align:left;background:none;color:var(--grey);}
+.quiz-topic-btn.selected{border-color:var(--black);color:var(--black);font-weight:600;}
+
+/* QUIZ ACTIVE */
+.quiz-active{padding:0;}
+.quiz-progress-bar{height:3px;background:var(--light);}
+.quiz-progress-fill{height:3px;background:var(--black);transition:width 0.3s;}
+.quiz-q-header{padding:1.25rem 1.75rem 0;display:flex;align-items:center;justify-content:space-between;}
+.quiz-q-num{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey);}
+.quiz-lang-btn{font-size:11px;font-weight:700;border:1.5px solid var(--border);background:none;color:var(--grey);padding:4px 10px;cursor:pointer;font-family:'Inter',sans-serif;border-radius:100px;}
+.quiz-lang-btn.zh{background:var(--black);color:var(--white);border-color:var(--black);}
+.quiz-q-body{padding:1.25rem 1.75rem 1rem;}
+.quiz-question{font-family:'Fraunces',serif;font-size:22px;line-height:1.4;color:var(--black);margin-bottom:0.5rem;}
+.quiz-question-zh{font-size:16px;color:var(--grey);line-height:1.6;margin-bottom:1.25rem;display:none;}
+.quiz-options{display:flex;flex-direction:column;gap:10px;padding:0 1.75rem 1rem;}
+.quiz-option{padding:14px 16px;border:1.5px solid var(--border);border-radius:4px;font-size:16px;cursor:pointer;text-align:left;background:none;font-family:'Inter',sans-serif;color:var(--black);line-height:1.5;transition:all 0.15s;}
+.quiz-option:active{background:var(--light);}
+.quiz-option.correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);}
+.quiz-option.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);}
+.quiz-option.show-correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);}
+.quiz-option.disabled{cursor:not-allowed;opacity:0.6;}
+.quiz-feedback{padding:1rem 1.75rem;display:none;}
+.feedback-box{padding:1rem 1.25rem;background:var(--info-bg);border-radius:4px;border-left:3px solid #2196f3;}
+.feedback-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1976d2;margin-bottom:6px;}
+.feedback-text{font-size:14px;line-height:1.7;color:#1a1a1a;}
+.feedback-link{font-size:13px;color:#1976d2;text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block;font-weight:600;}
+.feedback-zh{margin-top:10px;padding-top:10px;border-top:1px solid #bee3f8;font-size:14px;line-height:1.7;color:var(--grey);display:none;}
+.quiz-next-btn{width:calc(100% - 3.5rem);margin:0.5rem 1.75rem 1rem;padding:16px;background:var(--black);color:var(--white);border:none;font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'Inter',sans-serif;display:none;}
+
+/* QUIZ RESULTS */
+.quiz-results{padding:2rem 1.75rem 6rem;}
+.result-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:0.5rem;}
+.result-title{font-family:'Fraunces',serif;font-size:42px;line-height:1.1;margin-bottom:0.5rem;}
+.result-score{font-family:'Fraunces',serif;font-size:64px;margin:1.5rem 0 0.25rem;}
+.result-sub{font-size:16px;color:var(--grey);margin-bottom:2rem;}
+.result-list{border-top:2px solid var(--black);margin-top:1.5rem;}
+.result-item{border-bottom:1.5px solid var(--border);padding:1rem 0;}
+.result-item-q{font-size:15px;color:var(--black);margin-bottom:6px;line-height:1.5;}
+.result-item-ans{font-size:13px;margin-bottom:4px;}
+.result-item-correct{color:var(--correct);font-weight:600;}
+.result-item-wrong{color:var(--wrong);}
+.result-item-link{font-size:12px;color:#1976d2;text-decoration:underline;cursor:pointer;font-weight:600;}
+.result-retry-btn{width:100%;padding:18px;background:var(--black);color:var(--white);border:none;font-size:15px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:'Inter',sans-serif;margin-top:1.5rem;}
+
+.empty{text-align:center;padding:4rem 1rem;color:var(--grey);font-size:16px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-header">
+    <div class="home-eyebrow">Exam Revision</div>
+    <div class="home-title">APLH</div>
+    <div class="home-sub">Award for Personal Licence Holders</div>
+  </div>
+  <div class="home-nav">
+    <button class="home-nav-btn active" onclick="showHomeTab('notes',this)">Study Notes</button>
+    <button class="home-nav-btn" onclick="showHomeTab('quiz',this)">Practice Quiz</button>
+  </div>
+  <div id="home-notes" class="unit-list">
+    <!-- Units injected by JS -->
+  </div>
+  <div id="home-quiz" style="display:none;padding:0 1.75rem;">
+    <div class="quiz-setup">
+      <div class="quiz-title">Practice Quiz</div>
+      <div class="quiz-sub">Test yourself on APLH content. Choose how many questions and which topics.</div>
+      <label class="quiz-label">Number of questions: <span id="q-count-display">20</span></label>
+      <input class="quiz-slider" type="range" min="5" max="40" value="20" id="q-count" oninput="document.getElementById('q-count-display').textContent=this.value">
+      <label class="quiz-label" style="margin-top:1rem">Topics (tap to select/deselect):</label>
+      <div class="quiz-topic-grid" id="topic-grid"></div>
+      <button class="quiz-start-btn" onclick="startQuiz()">Start Quiz →</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES PAGE -->
+<div class="screen" id="screen-notes">
+  <div class="notes-header">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <button class="lang-btn" id="notes-lang-btn" onclick="toggleNotesLang()">中文</button>
+  </div>
+  <div class="notes-content" id="notes-content"></div>
+</div>
+
+<!-- QUIZ ACTIVE -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-active">
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-progress"></div></div>
+    <div class="quiz-q-header">
+      <div class="quiz-q-num" id="q-num"></div>
+      <button class="quiz-lang-btn" id="quiz-lang-btn" onclick="toggleQuizLang()">中文</button>
+    </div>
+    <div class="quiz-q-body">
+      <div class="quiz-question" id="q-text"></div>
+      <div class="quiz-question-zh" id="q-text-zh"></div>
+    </div>
+    <div class="quiz-options" id="q-options"></div>
+    <div class="quiz-feedback" id="q-feedback">
+      <div class="feedback-box">
+        <div class="feedback-label">Explanation</div>
+        <div class="feedback-text" id="feedback-text"></div>
+        <div class="feedback-zh" id="feedback-zh"></div>
+        <div class="feedback-link" id="feedback-link" onclick="goToNoteFromQuiz()">📖 Review this topic →</div>
+      </div>
+    </div>
+    <button class="quiz-next-btn" id="q-next-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<!-- QUIZ RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="quiz-results" id="results-content"></div>
+</div>
+
+</div>
+<script>
+// ═══════════════════════════════════════════
+// APLH CONTENT DATABASE
+// ═══════════════════════════════════════════
+const UNITS = [
+  {
+    id:1, num:"01",
+    title:"Award for Personal Licence Holders",
+    titleZh:"個人執照持有人資格簡介",
+    sections:[
+      {
+        heading:"What is APLH?",
+        headingZh:"什麼是APLH？",
+        body:"The Award for Personal Licence Holders (APLH) is an accredited qualification required to apply for a Personal Licence in England and Wales. It covers the Licensing Act 2003, licensable activities, responsibilities of licence holders, and protection of children.",
+        bodyZh:"個人執照持有人資格（APLH）是在英格蘭及威爾斯申請個人執照所需的認可資格。涵蓋2003年授權法、須領牌活動、執照持有人的責任及保護兒童等內容。",
+        keyFacts:["APLH is required to become a Designated Premises Supervisor (DPS)","Applies to England and Wales only","Exam: 40 multiple choice questions, 75% pass mark (30/40)","Duration: 1 hour"],
+        keyFactsZh:["APLH是成為指定場所監督員（DPS）的必要條件","只適用於英格蘭及威爾斯","考試：40道選擇題，75%合格（30/40）","時間：1小時"]
+      },
+      {
+        heading:"Your Exam Format",
+        headingZh:"考試形式",
+        body:"The APLH exam consists of 40 multiple choice questions. You need to score at least 30 out of 40 (75%) to pass. The exam lasts 1 hour. Questions cover all units of the course including the Licensing Act 2003, personal licences, premises licences, TENs, and protection of children.",
+        bodyZh:"APLH考試由40道選擇題組成。需要答對至少30題（75%）才能合格。考試時間為1小時。題目涵蓋課程所有單元，包括2003年授權法、個人執照、場所執照、臨時活動通知及保護兒童等。",
+        keyFacts:["40 questions total","Pass mark: 30/40 (75%)","Time allowed: 1 hour","Multiple choice format — 4 options per question"],
+        keyFactsZh:["共40題","合格分數：30/40（75%）","考試時間：1小時","選擇題——每題4個選項"]
+      }
+    ]
+  },
+  {
+    id:2, num:"02",
+    title:"Licensing Act 2003",
+    titleZh:"2003年授權法",
+    sections:[
+      {
+        heading:"Background & Purpose",
+        headingZh:"背景與目的",
+        body:"The Licensing Act 2003 consolidated alcohol, entertainment and late night refreshment licensing into one law. Before 2003, licensing was handled under the Licensing Act 1964 with inconsistent enforcement. The Act transferred decision-making from magistrates' courts to elected local councils. It applies only to England and Wales — Scotland and Northern Ireland have separate legislation.",
+        bodyZh:"2003年授權法將酒類、娛樂及深夜小食授權整合於同一法律之下。2003年以前由1964年授權法管轄，執法不統一。決策權從治安法院轉移至民選地方議會。只適用於英格蘭及威爾斯——蘇格蘭和北愛爾蘭有各自立法。",
+        keyFacts:["Applies to England and Wales ONLY","Replaced the Licensing Act 1964","Licensing Authority = Local Council","Statutory Guidance must be followed (have regard to)"],
+        keyFactsZh:["只適用於英格蘭及威爾斯","取代1964年授權法","授權機關 = 地方議會","必須遵循法定指引（強制考量義務）"]
+      },
+      {
+        heading:"The Four Licensing Objectives",
+        headingZh:"四大許可目標",
+        body:"All licensing decisions must promote these four objectives: (1) Prevention of Crime and Disorder — premises must reduce risks of fighting, theft, drug dealing. (2) Public Safety — fire safety, crowd control, first aid, adequate lighting. (3) Prevention of Public Nuisance — noise, smell, litter, queuing crowds affecting residents. (4) Protection of Children from Harm — preventing underage access to alcohol and unsuitable entertainment.",
+        bodyZh:"所有授權決定必須推廣四大目標：(1) 預防犯罪與失序——場所必須減少打架、偷竊、毒品交易風險。(2) 公共安全——消防安全、人群控制、急救、照明充足。(3) 預防公共滋擾——噪音、氣味、垃圾、排隊人群影響居民。(4) 保護兒童免受傷害——防止未成年人接觸酒精及不適當娛樂。",
+        keyFacts:["1. Prevention of Crime and Disorder","2. Public Safety","3. Prevention of Public Nuisance","4. Protection of Children from Harm","ALL licensing decisions must promote these objectives"],
+        keyFactsZh:["1. 預防犯罪與失序","2. 公共安全","3. 預防公共滋擾","4. 保護兒童免受傷害","所有授權決定必須推廣這些目標"]
+      },
+      {
+        heading:"Statutory Guidance",
+        headingZh:"法定指引",
+        body:"Statutory Guidance is issued by the Home Office. Licensing authorities MUST 'have regard to' it — they cannot simply ignore it. They may depart from it but only with good reason. If they depart without good reason, their decision may be challenged via Judicial Review. The guidance is updated periodically.",
+        bodyZh:"法定指引由內政部發布。授權機關必須「強制考量」——不能簡單忽視。可以偏離，但必須有合理理由。若無合理理由偏離，決定可被司法審查推翻。指引定期更新。",
+        keyFacts:["Statutory Guidance = NOT law, but must be followed","Departure requires 'good reason'","Non-compliance → may face Judicial Review","Issued by the Home Office"],
+        keyFactsZh:["法定指引 = 不是法律，但必須遵循","偏離需要'合理理由'","不遵守 → 可能面臨司法審查","由內政部發布"]
+      },
+      {
+        heading:"Responsible Authorities",
+        headingZh:"負責任當局",
+        body:"Responsible Authorities are statutory bodies that must be notified of licence applications and can make representations. They include: Police (most important), Fire & Rescue Authority, Public/Environmental Health, Children's Services, Planning Authority, Trading Standards, UK Border Agency, Health & Safety Executive.",
+        bodyZh:"負責任當局是必須收到執照申請通知並可提交意見的法定機構。包括：警察（最重要）、消防及救援機構、公共/環保部門、兒童服務部門、規劃機關、交易標準、英國邊境局、衛生與安全執行局。",
+        keyFacts:["Police — can object to any application","Fire & Rescue — public safety","Environmental Health — noise/nuisance","Children's Services — child protection","Trading Standards — age verification, counterfeit alcohol"],
+        keyFactsZh:["警察——可反對任何申請","消防及救援——公共安全","環保部門——噪音/滋擾","兒童服務——兒童保護","交易標準——年齡核查、假冒酒精"]
+      }
+    ]
+  },
+  {
+    id:3, num:"03",
+    title:"Personal Licence",
+    titleZh:"個人執照",
+    sections:[
+      {
+        heading:"What is a Personal Licence?",
+        headingZh:"什麼是個人執照？",
+        body:"A Personal Licence authorises an individual to authorise the retail sale of alcohol. The holder must be the Designated Premises Supervisor (DPS) on a premises licence. Without a valid DPS, the alcohol sales authorisation on a premises licence is automatically suspended. Personal licences do not expire and are valid across England and Wales.",
+        bodyZh:"個人執照授權個人批准酒精零售銷售。持有人必須是場所執照上的指定場所監督員（DPS）。若沒有有效的DPS，場所執照的酒精銷售授權自動暫停。個人執照沒有到期日，在英格蘭及威爾斯全境有效。",
+        keyFacts:["Personal Licence = authorises the PERSON to approve alcohol sales","Required to be DPS","Valid across England and Wales","Does NOT expire","Issued by local licensing authority"],
+        keyFactsZh:["個人執照 = 授權該人批准酒精銷售","成為DPS的必要條件","在英格蘭及威爾斯全境有效","沒有到期日","由地方授權機關發放"]
+      },
+      {
+        heading:"Application Requirements",
+        headingZh:"申請條件",
+        body:"To apply for a Personal Licence you must: (1) Be aged 18 or over. (2) Hold an accredited licensing qualification (e.g. APLH). (3) Have no unspent relevant convictions — must declare all relevant and foreign offences. (4) Not have had a Personal Licence forfeited.",
+        bodyZh:"申請個人執照須：(1) 年滿18歲。(2) 持有認可授權資格（如APLH）。(3) 無未消除的相關定罪——必須申報所有相關及外國罪行。(4) 未曾被沒收個人執照。",
+        keyFacts:["Age 18+","Accredited qualification (APLH)","No unspent relevant convictions","No forfeiture of previous personal licence","Police have 21 days to object — on grounds of crime prevention ONLY"],
+        keyFactsZh:["年齡18歲以上","認可資格（APLH）","無未消除的相關定罪","未曾被沒收個人執照","警察有21天提出異議——只能基於預防犯罪"]
+      },
+      {
+        heading:"Duty to Notify — Key Timelines",
+        headingZh:"申報義務——關鍵時限",
+        body:"After being granted a Personal Licence, if you are convicted of a relevant offence you must notify the licensing authority in writing within 7 working days. Failure to notify is a criminal offence with a maximum Level 5 fine (£5,000). Police have 21 days to object to a Personal Licence application on grounds of crime prevention only.",
+        bodyZh:"獲發個人執照後，若觸犯相關罪行，必須在7個工作日內以書面通知授權機關。未通知是刑事罪行，最高第5級罰款（5,000英鎊）。警察有21天就個人執照申請提出異議，只能基於預防犯罪。",
+        keyFacts:["New conviction after grant → notify within 7 WORKING DAYS","Failure to notify → max £5,000 fine (Level 5)","Police objection period → 21 days","Police can ONLY object on grounds of crime & disorder prevention"],
+        keyFactsZh:["獲牌後新定罪 → 7個工作日內通知","未通知 → 最高5,000英鎊罰款（第5級）","警察異議期 → 21天","警察只能基於預防犯罪提出異議"]
+      },
+      {
+        heading:"Relevant Offences",
+        headingZh:"相關罪行",
+        body:"Relevant offences include: Licensing-related offences (e.g. selling alcohol to minors); Fraud and dishonesty offences; Drug-related offences (supply, possession with intent); Sexual offences and serious violence. Both spent and unspent convictions must be declared on application. Foreign offences that would be relevant in England and Wales must also be declared.",
+        bodyZh:"相關罪行包括：授權相關罪行（如向未成年人出售酒精）；欺詐及誠信相關罪行；毒品相關罪行（供應、藏有意圖）；性罪行及嚴重暴力。申請時必須申報已消除及未消除的定罪。在英格蘭及威爾斯屬相關罪行的外國罪行亦須申報。",
+        keyFacts:["Licensing offences","Fraud/dishonesty offences","Drug-related offences","Sexual offences & serious violence","Must declare BOTH spent AND unspent convictions"],
+        keyFactsZh:["授權相關罪行","欺詐/誠信罪行","毒品相關罪行","性罪行及嚴重暴力","必須申報已消除及未消除的定罪"]
+      },
+      {
+        heading:"DPS Responsibilities",
+        headingZh:"DPS職責",
+        body:"The DPS (Designated Premises Supervisor) is responsible for the day-to-day management of alcohol sales on the premises. The DPS does NOT need to be present at every sale — they can authorise other staff to make sales. However, the DPS retains overall supervisory responsibility. When a DPS leaves, the alcohol sales authorisation is suspended until a new DPS is appointed.",
+        bodyZh:"DPS（指定場所監督員）負責場所內酒精銷售的日常管理。DPS不需要在每次銷售時親自在場——可授權其他員工進行銷售。但DPS保留整體監督責任。DPS離職時，酒精銷售授權暫停，直到新DPS獲任命。",
+        keyFacts:["DPS = day-to-day manager of alcohol sales","Does NOT need to be present at every sale","Can authorise staff to sell alcohol","If DPS leaves → alcohol sales SUSPENDED until new DPS appointed","Only one DPS per premises at any time"],
+        keyFactsZh:["DPS = 酒精銷售日常管理人","不需要在每次銷售時在場","可授權員工銷售酒精","DPS離職 → 酒精銷售暫停直至新DPS獲任命","每個場所同一時間只能有一名DPS"]
+      }
+    ]
+  },
+  {
+    id:4, num:"04",
+    title:"Licensable Activities",
+    titleZh:"須領牌活動",
+    sections:[
+      {
+        heading:"The Four Licensable Activities",
+        headingZh:"四類須領牌活動",
+        body:"Under the Licensing Act 2003, four activities require authorisation: (1) Sale by Retail of Alcohol — selling alcohol (>0.5% ABV) to the public. (2) Supply of Alcohol in Club Premises — supplying to members (no DPS required for clubs). (3) Regulated Entertainment — live/recorded music, dance, theatre, film, indoor sports. (4) Late Night Refreshment (LNR) — providing hot food/drinks to the public between 23:00 and 05:00.",
+        bodyZh:"根據2003年授權法，四種活動需要授權：(1) 酒精零售銷售——向公眾出售酒精（>0.5% ABV）。(2) 俱樂部場所酒精供應——向會員供應（俱樂部不需要DPS）。(3) 受規管娛樂——現場/錄播音樂、舞蹈、戲劇、電影、室內體育。(4) 深夜小食供應（LNR）——23:00至05:00向公眾提供熱食/熱飲。",
+        keyFacts:["1. Sale by Retail of Alcohol (>0.5% ABV)","2. Supply of Alcohol in Club Premises","3. Regulated Entertainment","4. Late Night Refreshment (LNR): 23:00–05:00 hot food/drinks","LNR = HOT food/drinks only, NOT cold food/drinks"],
+        keyFactsZh:["1. 酒精零售銷售（>0.5% ABV）","2. 俱樂部場所酒精供應","3. 受規管娛樂","4. 深夜小食供應（LNR）：23:00–05:00熱食/熱飲","LNR = 只有熱食/熱飲，不包括冷食/冷飲"]
+      },
+      {
+        heading:"Regulated Entertainment & Exemptions",
+        headingZh:"受規管娛樂及豁免",
+        body:"Regulated Entertainment includes: Live music, Recorded music, Dance, Theatre, Film exhibition, Indoor sporting events. The 2015 Live Music Act exempted: Live music in licensed/unlicensed venues between 08:00–23:00 with up to 500 audience members. Recorded music is also exempt during 08:00–23:00. Film exhibitions are NOT exempt and must be licensed. Private events not open to the public are exempt.",
+        bodyZh:"受規管娛樂包括：現場音樂、錄播音樂、舞蹈、戲劇、電影放映、室內體育活動。2015年現場音樂法豁免：08:00–23:00在室內場所舉行、觀眾不超過500人的現場音樂。08:00–23:00的錄播音樂也豁免。電影放映不豁免，必須持牌。不向公眾開放的私人活動豁免。",
+        keyFacts:["Live music exemption: 08:00–23:00, indoors, up to 500 people (2015 Act)","Recorded music: exempt 08:00–23:00","Film exhibitions: ALWAYS need a licence","Private events (not public, no charge): exempt","Once advertised publicly or charged entry → NOT exempt"],
+        keyFactsZh:["現場音樂豁免：08:00–23:00，室內，最多500人（2015年法令）","錄播音樂：08:00–23:00豁免","電影放映：必須持牌","私人活動（非公開、不收費）：豁免","一旦公開宣傳或收費入場 → 不豁免"]
+      }
+    ]
+  },
+  {
+    id:5, num:"05",
+    title:"Premises Licence",
+    titleZh:"場所執照",
+    sections:[
+      {
+        heading:"What is a Premises Licence?",
+        headingZh:"什麼是場所執照？",
+        body:"A Premises Licence authorises specific licensable activities at a particular location. It must name a DPS for alcohol sales. The licence has no expiry date. It must be kept at the premises and a summary must be displayed prominently outside (minimum A4 size). Failure to display the summary is a criminal offence with a maximum Level 2 fine (£500).",
+        bodyZh:"場所執照授權在特定地點進行特定的須領牌活動。酒精銷售必須命名一名DPS。執照沒有到期日。必須保存於場所內，摘要必須在外部顯眼位置展示（最小A4尺寸）。未展示摘要是刑事罪行，最高第2級罰款（500英鎊）。",
+        keyFacts:["Names a specific premises AND a specific DPS","No expiry date","Summary must be displayed OUTSIDE — minimum A4 size","Failure to display → max £500 fine (Level 2)","Operating Schedule describes what activities are authorised"],
+        keyFactsZh:["命名特定場所及特定DPS","沒有到期日","摘要必須在外部展示——最小A4尺寸","未展示 → 最高500英鎊罰款（第2級）","作業聲明描述授權進行的活動"]
+      },
+      {
+        heading:"Application Process",
+        headingZh:"申請程序",
+        body:"Applying for a Premises Licence: (1) Submit application form + Operating Schedule + premises plan + DPS consent form + fee. (2) Notify all Responsible Authorities. (3) Display notice at premises (blue background, white text, min A4) and advertise in local newspaper for 28 days. (4) If no valid representations received → auto-granted. If representations received → Hearing required.",
+        bodyZh:"申請場所執照：(1) 提交申請表 + 作業聲明 + 場所平面圖 + DPS同意書 + 費用。(2) 通知所有負責任當局。(3) 在場所張貼通知（藍底白字，最小A4）並在地方報章刊登廣告，為期28天。(4) 若無有效陳述 → 自動批准。若有陳述 → 需要聆訊。",
+        keyFacts:["28-day consultation period","Notice must be blue background, white text, min A4","Advertise in local newspaper","No valid representations → auto-granted","Representations received → Hearing required"],
+        keyFactsZh:["28天諮詢期","通知必須藍底白字，最小A4","在地方報章刊登廣告","無有效陳述 → 自動批准","收到陳述 → 需要聆訊"]
+      },
+      {
+        heading:"Mandatory Conditions",
+        headingZh:"強制條件",
+        body:"All premises licences for alcohol sales must include mandatory conditions: (1) No irresponsible promotions (e.g. 'all you can drink'). (2) Free potable water must be available to customers. (3) Age verification policy must be in place. (4) Nominated staff for alcohol sales must be named. (5) No alcohol sold in a glass that could be used as a weapon if instructed by police.",
+        bodyZh:"所有酒精銷售場所執照必須包含強制條件：(1) 不得進行不負責任的促銷（如「任飲」）。(2) 必須向顧客提供免費飲用水。(3) 必須有年齡核查政策。(4) 必須命名酒精銷售負責人員。(5) 若警方指示，不得以可用作武器的玻璃杯供應酒精。",
+        keyFacts:["NO irresponsible promotions (e.g. 'all you can drink')","FREE drinking water must be provided","Age verification policy required","Challenge 25 is common but not mandatory by itself","Police can require non-glass containers in certain situations"],
+        keyFactsZh:["不得進行不負責任的促銷（如「任飲」）","必須提供免費飲用水","需要年齡核查政策","Challenge 25常用但本身不是強制性的","警察可在特定情況下要求使用非玻璃容器"]
+      }
+    ]
+  },
+  {
+    id:6, num:"06",
+    title:"Temporary Event Notices (TENs)",
+    titleZh:"臨時活動通知",
+    sections:[
+      {
+        heading:"What are TENs?",
+        headingZh:"什麼是臨時活動通知？",
+        body:"Temporary Event Notices (TENs) allow individuals to hold small, temporary licensable activities without a full Premises Licence. Anyone aged 18+ can submit a TEN. Maximum 499 people at any one time. Maximum 168 hours (7 days) per TEN. Standard TENs must be submitted at least 10 working days before the event. Late TENs: 5-9 working days — if police or EHO object, Late TEN is automatically withdrawn.",
+        bodyZh:"臨時活動通知（TENs）允許個人在沒有正式場所執照的情況下舉辦小型、臨時性的須領牌活動。任何年滿18歲的人均可提交。同一時間最多499人。每次TEN最長168小時（7天）。標準TENs必須在活動前至少10個工作日提交。緊急TENs：5-9個工作日——若警察或環保部門提出反對，緊急TEN自動撤回。",
+        keyFacts:["Max 499 persons at any one time","Max 168 hours (7 days) per TEN","Standard TEN: 10 working days notice","Late TEN: 5 working days notice (higher risk)","Late TEN automatically withdrawn if police/EHO object"],
+        keyFactsZh:["同一時間最多499人","每次TEN最長168小時（7天）","標準TEN：10個工作日通知","緊急TEN：5個工作日通知（風險更高）","警察/環保部門提出反對時緊急TEN自動撤回"]
+      },
+      {
+        heading:"TENs Limits",
+        headingZh:"TENs限制",
+        body:"Annual limits for TENs: Personal Licence holders can submit up to 50 TENs per year (max 10 Late TENs). Non-licence holders can submit up to 5 TENs per year (max 2 Late TENs). The same premises can only have 15 TENs per year and no more than 21 days total. TENs for alcohol sales require a Personal Licence holder to supervise the sales.",
+        bodyZh:"TENs年度限制：個人執照持有人每年最多提交50個TENs（最多10個緊急TENs）。非持牌人每年最多提交5個TENs（最多2個緊急TENs）。同一場所每年最多接受15個TENs，總天數不超過21天。包含酒精銷售的TENs需要個人執照持有人監督銷售。",
+        keyFacts:["Personal Licence holder: 50 TENs/year (max 10 Late)","Non-licence holder: 5 TENs/year (max 2 Late)","Same premises: 15 TENs/year, max 21 days total","If >499 people expected → must get Premises Licence instead","Alcohol sales at TEN → Personal Licence holder must be responsible"],
+        keyFactsZh:["個人執照持有人：每年50個TENs（最多10個緊急）","非持牌人：每年5個TENs（最多2個緊急）","同一場所：每年15個TENs，最多21天","若預期>499人 → 必須申請場所執照","TEN活動的酒精銷售 → 個人執照持有人必須負責"]
+      }
+    ]
+  },
+  {
+    id:7, num:"07",
+    title:"Unauthorised Licensable Activity",
+    titleZh:"未經授權的須領牌活動",
+    sections:[
+      {
+        heading:"The Offence & Penalties",
+        headingZh:"罪行及刑罰",
+        body:"Conducting a licensable activity without authorisation is a serious criminal offence. Maximum penalty: 6 months imprisonment and/or unlimited fine (unlimited since 2015). Who can be prosecuted: the person conducting the activity, the premises owner who allows it, and the organiser. 'I didn't know I needed a licence' is NOT a valid defence.",
+        bodyZh:"在沒有授權的情況下進行須領牌活動是嚴重刑事罪行。最高刑罰：6個月監禁及/或無限額罰款（2015年起廢除頂限）。可被起訴的人：進行活動的人、允許活動的場所業主及活動組織者。「我不知道需要執照」不是有效辯護理由。",
+        keyFacts:["Max penalty: 6 months prison AND/OR unlimited fine","Prosecutable: the person doing it, the owner who allows it, the organiser","'I didn't know' = NOT a defence","Due Diligence defence: must prove all reasonable steps were taken","Police can enter WITHOUT a warrant if they suspect unlicensed activity"],
+        keyFactsZh:["最高刑罰：6個月監禁及/或無限額罰款","可被起訴：進行活動的人、允許的業主、組織者","「我不知道」= 不是辯護理由","盡職審查辯護：必須證明採取了一切合理措施","若懷疑未授權活動，警察可無需令狀進入"]
+      },
+      {
+        heading:"Police Powers & Closure Notices",
+        headingZh:"警察權力及關閉通知",
+        body:"Police can enter premises WITHOUT a warrant if they suspect a licensable activity is being carried on. Authorised Officers (local council) can enter during reasonable hours with ID but without prior notice. Police can issue a Closure Notice immediately if serious disorder or serious nuisance is occurring. A Magistrates' Court must approve a Closure Order within 24 hours. Maximum duration of Closure Order: 3 months.",
+        bodyZh:"若警察懷疑正在進行須領牌活動，可無需令狀進入場所。授權督察（地方議會）可在合理時間內出示身份證明文件後進入，無需事先通知。若發生嚴重失序或嚴重滋擾，警察可立即發出關閉通知。治安法院必須在24小時內批准關閉令。關閉令最長期限：3個月。",
+        keyFacts:["Police entry: NO warrant needed if suspecting unlicensed activity","Closure Notice: immediate, police power","Magistrates must approve Closure ORDER within 24 hours","Max Closure Order duration: 3 months","Authorised Officers: must show ID, no prior notice needed"],
+        keyFactsZh:["警察進入：懷疑未授權活動時無需令狀","關閉通知：即時，警察權力","治安法院必須在24小時內批准關閉令","關閉令最長期限：3個月","授權督察：必須出示身份證明，無需事先通知"]
+      }
+    ]
+  },
+  {
+    id:8, num:"08",
+    title:"Protection of Children from Harm",
+    titleZh:"保護兒童免受傷害",
+    sections:[
+      {
+        heading:"Age Restrictions for Alcohol",
+        headingZh:"酒精年齡限制",
+        body:"Under 5: Absolute prohibition on providing alcohol (Children and Young Persons Act 1933). Ages 5-15: May drink alcohol at home with parental permission only — NOT in licensed premises. Ages 16-17: May consume beer, cider or wine (NOT spirits) with a meal in a licensed premises if purchased by an adult. Age 18+: Legal age to buy and consume alcohol.",
+        bodyZh:"5歲以下：絕對禁止提供酒精（1933年兒童及青少年法）。5至15歲：只能在家中在父母許可下飲酒——不可在持牌場所。16至17歲：在持牌場所用餐時可飲用由成年人購買的啤酒、蘋果酒或葡萄酒（不包括烈酒）。18歲以上：合法購買及飲用酒精的年齡。",
+        keyFacts:["Under 5: ABSOLUTE prohibition (even with parents' consent)","5–15: Can drink at HOME with parental permission only","16–17: Beer/cider/wine ONLY with a meal if an ADULT buys it","18+: Legal age to purchase alcohol","Selling to under-18 → criminal offence"],
+        keyFactsZh:["5歲以下：絕對禁止（即使父母同意）","5至15歲：只能在家中在父母許可下飲酒","16至17歲：用餐時可飲用啤酒/蘋果酒/葡萄酒，但必須由成年人購買","18歲以上：合法購買酒精的年齡","向18歲以下出售 → 刑事罪行"]
+      },
+      {
+        heading:"Challenge 25 & Acceptable ID",
+        headingZh:"Challenge 25及可接受身份證明",
+        body:"Challenge 25 is an age verification policy where staff challenge anyone who appears to be under 25 to prove they are 18+. Acceptable ID: Photo driving licence, Passport, PASS card (with hologram). NOT acceptable: Credit cards, student ID (unless PASS), gym cards, birth certificates. Keeping a Refusal Log helps demonstrate due diligence in court.",
+        bodyZh:"Challenge 25是一種年齡核查政策，工作人員向任何看起來25歲以下的人要求證明其已年滿18歲。可接受的身份證明：附照片駕駛執照、護照、PASS卡（帶有防偽標誌）。不可接受：信用卡、學生證（除非有PASS標誌）、健身卡、出生證明。保存拒絕銷售記錄有助在法庭上證明盡職審查。",
+        keyFacts:["Challenge 25: anyone appearing under 25 must show ID","Accepted: Photo driving licence, Passport, PASS card","NOT accepted: credit cards, student ID (without PASS), gym cards","Keep a Refusal Log — vital for due diligence defence","Fake ID: if reasonable belief it was genuine, defence may succeed"],
+        keyFactsZh:["Challenge 25：任何看起來25歲以下的人必須出示ID","可接受：附照片駕駛執照、護照、PASS卡","不可接受：信用卡、學生證（無PASS）、健身卡","保存拒絕銷售記錄——對盡職審查辯護至關重要","假身份證：若合理相信其為真實，辯護可能成立"]
+      },
+      {
+        heading:"Selling to Minors — Offences & Penalties",
+        headingZh:"向未成年人出售——罪行及刑罰",
+        body:"Selling alcohol to under-18s is a criminal offence. Who can be prosecuted: the person making the sale, the DPS/personal licence holder who authorised it, and the premises licence holder. Fixed Penalty Notice: £90. Maximum court fine: Level 5 (unlimited). Persistent sales (2nd conviction within 3 years): Police can apply for a Closure Order for up to 14 days.",
+        bodyZh:"向18歲以下人士出售酒精是刑事罪行。可被起訴的人：進行銷售的員工、授權銷售的DPS/個人執照持有人及場所持牌人。定額罰款：90英鎊。最高法院罰款：第5級（無限額）。屢次出售（3年內第二次定罪）：警察可申請關閉令，最長14天。",
+        keyFacts:["Fixed Penalty Notice for selling to under-18: £90","Max court fine: Level 5 (unlimited)","Persistent sales (2nd conviction within 3 years): closure up to 14 days","Defence: asked for ID, given a document, had reasonable belief","No ID asked = no defence available"],
+        keyFactsZh:["向18歲以下出售的定額罰款：90英鎊","最高法院罰款：第5級（無限額）","屢次出售（3年內第二次定罪）：關閉最長14天","辯護：要求出示ID，獲提供文件，有合理相信","沒有要求ID = 無辯護可用"]
+      },
+      {
+        heading:"Under-18 Staff Rules",
+        headingZh:"18歲以下員工規定",
+        body:"Under-18 staff CAN: prepare food, serve food, clean, stack shelves (including alcohol). Under-18 staff CANNOT: make alcohol sales independently, conduct age verification without adult supervision. Ages 16-17 CAN handle cash for alcohol purchases at a till IF supervised by an adult. DPS must ensure proper supervision of young staff.",
+        bodyZh:"18歲以下員工可以：準備食物、送餐、清潔、整理貨架（包括酒精貨品）。18歲以下員工不可：獨立進行酒精銷售、在無成人監督下進行年齡核查。16至17歲可以在成人監督下在收銀機處理酒精購買的付款。DPS必須確保對年輕員工的適當監督。",
+        keyFacts:["Under-18 CAN: serve food, stack shelves, clean","Under-18 CANNOT: independently sell/authorise alcohol sales","16-17 can handle cash at till IF adult supervisor present","DPS responsible for adequate supervision of young staff","Under-18 cannot be a DPS or Personal Licence holder"],
+        keyFactsZh:["18歲以下可以：送餐、整理貨架、清潔","18歲以下不可：獨立銷售/授權酒精銷售","16至17歲在成人監督下可在收銀機收款","DPS負責對年輕員工的充分監督","18歲以下不可擔任DPS或個人執照持有人"]
+      }
+    ]
+  },
+  {
+    id:9, num:"09",
+    title:"Alcohol",
+    titleZh:"酒精知識",
+    sections:[
+      {
+        heading:"Legal Definition & ABV",
+        headingZh:"法律定義及ABV",
+        body:"Under the Licensing Act 2003, 'alcohol' means any drink with more than 0.5% ABV (Alcohol By Volume). Drinks at 0.5% or below are not regulated under the Act. ABV indicates the percentage of pure alcohol in a drink. 1 unit of alcohol = 10ml (8g) of pure alcohol. Formula: Units = (ABV% × volume in ml) ÷ 1000.",
+        bodyZh:"根據2003年授權法，「酒精」是指任何ABV（酒精濃度）超過0.5%的飲品。0.5%或以下的飲品不受該法律管制。ABV表示飲品中純酒精的百分比。1個酒精單位 = 10毫升（8克）純酒精。計算公式：單位數 = (ABV% × 毫升數) ÷ 1000。",
+        keyFacts:["'Alcohol' = ABV > 0.5%","≤0.5% ABV = not regulated under the Act","1 unit = 10ml (8g) pure alcohol","Formula: Units = (ABV% × ml) ÷ 1000","UK guideline: max 14 units per week for adults"],
+        keyFactsZh:["「酒精」= ABV > 0.5%","≤0.5% ABV = 不受該法律管制","1單位 = 10毫升（8克）純酒精","計算公式：單位數 = (ABV% × 毫升數) ÷ 1000","英國建議：成人每週最多14單位"]
+      },
+      {
+        heading:"Unit Calculations",
+        headingZh:"單位計算",
+        body:"Examples: 1 pint (568ml) of 5% beer = (5 × 568) ÷ 1000 = 2.84 units. A large glass (250ml) of 13% wine = (13 × 250) ÷ 1000 = 3.25 units. A single shot (25ml) of 40% spirits = (40 × 25) ÷ 1000 = 1.0 unit. UK guideline: no more than 14 units per week, spread over 3+ days, with some alcohol-free days.",
+        bodyZh:"例子：1品脫（568毫升）5% ABV啤酒 = (5 × 568) ÷ 1000 = 2.84單位。一大杯（250毫升）13% ABV葡萄酒 = (13 × 250) ÷ 1000 = 3.25單位。一小杯（25毫升）40% ABV烈酒 = (40 × 25) ÷ 1000 = 1.0單位。英國建議：每週不超過14單位，分散於3天以上，並有若干不飲酒的日子。",
+        keyFacts:["1 pint 5% beer = 2.84 units","Large glass (250ml) 13% wine = 3.25 units","Single shot (25ml) 40% spirits = 1 unit","UK guideline: ≤14 units/week","High strength: ABV ≥6.5% for beer/cider"],
+        keyFactsZh:["1品脫5%啤酒 = 2.84單位","大杯（250毫升）13%葡萄酒 = 3.25單位","小杯（25毫升）40%烈酒 = 1單位","英國建議：每週≤14單位","高強度：啤酒/蘋果酒ABV≥6.5%"]
+      }
+    ]
+  },
+  {
+    id:10, num:"10",
+    title:"Disorder and Licensing Objectives",
+    titleZh:"失序行為與許可目標",
+    sections:[
+      {
+        heading:"Premises Responsibility",
+        headingZh:"場所責任",
+        body:"Premises are responsible not only for what happens inside but also for disorder caused outside by their customers — in car parks, queuing areas, and nearby streets. Licensing authorities consider the 'cumulative impact' of multiple premises in an area. A Cumulative Impact Policy (CIP) can be adopted where premises density is causing problems — new applications face a higher threshold for approval.",
+        bodyZh:"場所不僅對場所內發生的事負責，還需對顧客在外部造成的失序負責——停車場、排隊區域及附近街道。授權機關考慮某地區多個場所的「累積影響」。若場所密度引致問題，可採納累積影響政策（CIP）——新申請面臨更高的批准門檻。",
+        keyFacts:["Premises responsibility extends OUTSIDE its doors","Cumulative Impact Policy (CIP) = areas with too many premises","CIP: new applicants must rebut the presumption of negative impact","Review can be applied for by anyone with relevant representations","Grounds for review must relate to the 4 licensing objectives"],
+        keyFactsZh:["場所責任延伸至場所外部","累積影響政策（CIP）= 場所過多的地區","CIP：新申請人必須反駁負面影響的假設","任何人可以提出相關陳述申請審查","審查理由必須與四大許可目標相關"]
+      },
+      {
+        heading:"Licence Review Process",
+        headingZh:"執照審查程序",
+        body:"Anyone — responsible authorities or any person — can apply for a licence review if they have relevant representations relating to the licensing objectives. Possible outcomes after a hearing: (1) No action. (2) Modify or add conditions. (3) Remove the DPS. (4) Suspend the licence (max 3 months). (5) Revoke the licence. Revocation is the most severe measure and is a last resort. Appeal is to the Magistrates' Court within 21 days.",
+        bodyZh:"任何人——負責任當局或任何人——若有與許可目標相關的陳述，可申請執照審查。聆訊後可能的決定：(1) 不採取行動。(2) 修改或加附條件。(3) 將DPS從執照移除。(4) 暫停執照（最長3個月）。(5) 撤銷執照。撤銷執照是最嚴厲措施，是最後手段。在21天內向治安法院提出上訴。",
+        keyFacts:["Review can be applied for by any person or responsible authority","Hearing outcomes (least to most severe): no action, modify conditions, remove DPS, suspend (max 3 months), revoke","Revocation = last resort","Appeal against review decision: 21 days to Magistrates' Court","During suspension or revocation: licence is not operational"],
+        keyFactsZh:["任何人或負責任當局可申請審查","聆訊結果（由輕至重）：不行動、修改條件、移除DPS、暫停（最長3個月）、撤銷","撤銷 = 最後手段","對審查決定上訴：21天內向治安法院","暫停或撤銷期間：執照無效"]
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════
+// QUIZ QUESTIONS DATABASE
+// ═══════════════════════════════════════════
+const ALL_QUESTIONS = [
+  // UNIT 1 - APLH Overview
+  {unit:1,q:"How many questions are in the APLH exam?",qZh:"APLH考試有多少道題目？",options:["30","40","50","60"],correct:1,explanation:"The APLH exam consists of 40 multiple choice questions. You need 30/40 (75%) to pass.",explanationZh:"APLH考試由40道選擇題組成。需要答對30/40（75%）才能合格。",unitId:1},
+  {unit:1,q:"What is the pass mark for the APLH exam?",qZh:"APLH考試的合格分數是多少？",options:["60% (24/40)","70% (28/40)","75% (30/40)","80% (32/40)"],correct:2,explanation:"The pass mark is 75% — you need to correctly answer 30 out of 40 questions.",explanationZh:"合格分數為75%——需要答對40道題中的30道。",unitId:1},
+
+  // UNIT 2 - Licensing Act 2003
+  {unit:2,q:"The Licensing Act 2003 applies to which areas of the UK?",qZh:"2003年授權法適用於英國哪些地區？",options:["England only","England, Wales and Scotland","England and Wales only","The whole of the UK"],correct:2,explanation:"The Licensing Act 2003 applies to England and Wales only. Scotland and Northern Ireland have their own separate licensing legislation.",explanationZh:"2003年授權法只適用於英格蘭及威爾斯。蘇格蘭和北愛爾蘭有各自獨立的授權立法。",unitId:2},
+  {unit:2,q:"Which body is responsible for issuing premises licences under the Licensing Act 2003?",qZh:"根據2003年授權法，哪個機構負責發放場所執照？",options:["The Home Office","The Magistrates' Court","The Local Licensing Authority (Local Council)","The Police"],correct:2,explanation:"The Local Licensing Authority (local council) is responsible for issuing premises licences, personal licences, and TENs. Before 2003, magistrates' courts handled this.",explanationZh:"地方授權機關（地方議會）負責發放場所執照、個人執照和臨時活動通知。2003年以前由治安法院處理。",unitId:2},
+  {unit:2,q:"What are the four licensing objectives under the Licensing Act 2003?",qZh:"根據2003年授權法，四大許可目標是什麼？",options:["Prevention of crime, public safety, prevention of nuisance, protection of children","Prevention of crime, public order, noise reduction, protection of minors","Prevention of disorder, fire safety, environmental health, child welfare","Crime prevention, health & safety, noise control, age verification"],correct:0,explanation:"The four licensing objectives are: (1) Prevention of Crime and Disorder, (2) Public Safety, (3) Prevention of Public Nuisance, (4) Protection of Children from Harm.",explanationZh:"四大許可目標是：(1) 預防犯罪與失序，(2) 公共安全，(3) 預防公共滋擾，(4) 保護兒童免受傷害。",unitId:2},
+  {unit:2,q:"What is the legal status of Statutory Guidance issued by the Home Office?",qZh:"內政部發布的法定指引具有什麼法律效力？",options:["It is legally binding law that must always be followed","Licensing authorities must 'have regard to' it but can depart with good reason","It is only advisory and can be ignored","It only applies to licensed premises in London"],correct:1,explanation:"Statutory Guidance is not law itself, but licensing authorities must 'have regard to' it. They may depart from it with good reason, but failure to do so without reason can lead to Judicial Review.",explanationZh:"法定指引本身不是法律，但授權機關必須「強制考量」其內容。可以有合理理由偏離，但無理由偏離可能導致司法審查。",unitId:2},
+  {unit:2,q:"Which responsible authority is considered the most important in licensing?",qZh:"在授權程序中，哪個負責任當局被視為最重要？",options:["Environmental Health","Trading Standards","The Police","The Fire & Rescue Authority"],correct:2,explanation:"The Police are the most important responsible authority. They can object to any application, apply for licence reviews, and issue closure notices.",explanationZh:"警察是最重要的負責任當局。他們可以反對任何申請、申請執照審查及發出關閉通知。",unitId:2},
+  {unit:2,q:"A licensing authority wishes to depart from Statutory Guidance. What must they have?",qZh:"授權機關希望偏離法定指引，他們必須有什麼？",options:["Approval from the Home Office","Good reason to depart","A majority vote from councillors","Permission from the police"],correct:1,explanation:"A licensing authority may depart from Statutory Guidance but must have 'good reason' to do so. Without good reason, the decision may be challenged via Judicial Review.",explanationZh:"授權機關可以偏離法定指引，但必須有「合理理由」。若無合理理由，決定可能被司法審查推翻。",unitId:2},
+
+  // UNIT 3 - Personal Licence
+  {unit:3,q:"What is the minimum age to apply for a Personal Licence?",qZh:"申請個人執照的最低年齡是多少？",options:["16","17","18","21"],correct:2,explanation:"You must be aged 18 or over to apply for a Personal Licence. This is because you cannot legally buy alcohol yourself if you are under 18.",explanationZh:"申請個人執照必須年滿18歲。這是因為18歲以下人士本身無法合法購買酒精。",unitId:3},
+  {unit:3,q:"How long does a Personal Licence holder have to notify the licensing authority after being convicted of a relevant offence?",qZh:"個人執照持有人被定罪觸犯相關罪行後，必須在多少天內通知授權機關？",options:["3 working days","7 working days","14 days","21 days"],correct:1,explanation:"A Personal Licence holder must notify the licensing authority in writing within 7 working days of being convicted of a relevant offence. Failure to notify is an offence.",explanationZh:"個人執照持有人必須在被定罪觸犯相關罪行後7個工作日內以書面通知授權機關。未通知是罪行。",unitId:3},
+  {unit:3,q:"What is the maximum fine for failing to notify the licensing authority of a new conviction?",qZh:"未通知授權機關新定罪的最高罰款是多少？",options:["£500 (Level 2)","£1,000 (Level 3)","£2,500 (Level 4)","£5,000 (Level 5)"],correct:3,explanation:"Failing to notify the licensing authority of a new conviction within 7 working days carries a maximum Level 5 fine of £5,000.",explanationZh:"未在7個工作日內通知授權機關新定罪，最高罰款為第5級5,000英鎊。",unitId:3},
+  {unit:3,q:"How long does the police have to object to a Personal Licence application?",qZh:"警察對個人執照申請提出異議的時限是多少天？",options:["7 days","14 days","21 days","28 days"],correct:2,explanation:"The police have 21 days from receiving the application to object to a Personal Licence application. They can only object on grounds of crime prevention.",explanationZh:"警察收到申請後有21天時間提出異議。他們只能基於預防犯罪提出異議。",unitId:3},
+  {unit:3,q:"On what grounds can the police object to a Personal Licence application?",qZh:"警察可以基於什麼理由反對個人執照申請？",options:["Any of the four licensing objectives","Prevention of crime and disorder only","Public safety and crime prevention","All four licensing objectives plus child protection"],correct:1,explanation:"The police can ONLY object to a Personal Licence application on grounds of the Prevention of Crime and Disorder. They cannot object on other licensing objectives.",explanationZh:"警察只能基於預防犯罪與失序反對個人執照申請。他們不能基於其他許可目標提出異議。",unitId:3},
+  {unit:3,q:"Does the DPS need to be physically present on the premises at all times when alcohol is being sold?",qZh:"酒精銷售期間，DPS是否需要一直在場所內親身在場？",options:["Yes, at all times","Yes, but only during peak hours","No, they can authorise staff to make sales","No, the premises licence holder can cover instead"],correct:2,explanation:"The DPS does not need to be present at every sale. They can authorise other staff (who hold personal licences or are otherwise authorised) to make sales, but the DPS retains supervisory responsibility.",explanationZh:"DPS不需要在每次銷售時在場。他們可以授權其他員工（持有個人執照或獲授權的員工）進行銷售，但DPS保留監督責任。",unitId:3},
+  {unit:3,q:"Which of the following is NOT a relevant offence for a Personal Licence application?",qZh:"以下哪項不是個人執照申請的相關罪行？",options:["Selling alcohol to a minor","Speeding (road traffic offence)","Drug supply offence","Fraud and dishonesty offence"],correct:1,explanation:"Road traffic offences such as speeding are NOT relevant offences for licensing purposes. Relevant offences include licensing offences, fraud/dishonesty, drug offences, and serious violence/sexual offences.",explanationZh:"道路交通罪行如超速不是授權目的的相關罪行。相關罪行包括授權罪行、欺詐/誠信罪行、毒品罪行及嚴重暴力/性罪行。",unitId:3},
+
+  // UNIT 4 - Licensable Activities
+  {unit:4,q:"Which of the following is NOT a licensable activity under the Licensing Act 2003?",qZh:"以下哪項不是2003年授權法下的須領牌活動？",options:["Sale of alcohol","Late Night Refreshment","Serving cold food after midnight","Regulated Entertainment"],correct:2,explanation:"Serving cold food at any time of day does NOT require a licence. Late Night Refreshment (LNR) only covers HOT food and hot drinks supplied between 23:00 and 05:00.",explanationZh:"任何時候提供冷食都不需要執照。深夜小食供應（LNR）只涵蓋23:00至05:00之間提供的熱食和熱飲。",unitId:4},
+  {unit:4,q:"What are the hours for Late Night Refreshment (LNR)?",qZh:"深夜小食供應（LNR）的時間是什麼？",options:["22:00 to 06:00","23:00 to 05:00","00:00 to 06:00","21:00 to 05:00"],correct:1,explanation:"Late Night Refreshment covers the supply of hot food or hot drinks to the public between 23:00 (11pm) and 05:00 (5am).",explanationZh:"深夜小食供應涵蓋23:00（晚上11時）至05:00（早上5時）向公眾提供熱食或熱飲。",unitId:4},
+  {unit:4,q:"Under the 2015 Live Music Act, live music is exempt from licensing if performed indoors with an audience of no more than how many people?",qZh:"根據2015年現場音樂法，在室內進行現場音樂表演，觀眾人數不超過多少人可豁免授權？",options:["100","200","500","1000"],correct:2,explanation:"Under the 2015 Live Music Act, live music performed indoors between 08:00 and 23:00 with an audience of 500 or fewer is exempt from regulated entertainment licensing.",explanationZh:"根據2015年現場音樂法，08:00至23:00在室內進行、觀眾500人或以下的現場音樂表演可豁免受規管娛樂授權。",unitId:4},
+  {unit:4,q:"Which type of entertainment is NOT exempt from licensing requirements?",qZh:"哪種娛樂類型不能豁免授權要求？",options:["Recorded music between 08:00 and 23:00","Live music with fewer than 500 people between 08:00 and 23:00","Film exhibitions shown to the public","Private events not open to the public"],correct:2,explanation:"Film exhibitions shown to the public always require a licence. They cannot benefit from any exemptions and must be included in the premises licence.",explanationZh:"向公眾放映電影必須持牌。不能享有任何豁免，必須包含在場所執照中。",unitId:4},
+
+  // UNIT 5 - Premises Licence
+  {unit:5,q:"What is the minimum size of a premises licence summary that must be displayed outside?",qZh:"必須在場所外展示的場所執照摘要的最小尺寸是多少？",options:["A5","A4","A3","There is no size requirement"],correct:1,explanation:"The premises licence summary must be displayed prominently outside the premises. The minimum size is A4.",explanationZh:"場所執照摘要必須在場所外顯眼位置展示。最小尺寸為A4。",unitId:5},
+  {unit:5,q:"How long is the consultation period for a premises licence application?",qZh:"場所執照申請的諮詢期是多長？",options:["14 days","21 days","28 days","42 days"],correct:2,explanation:"The consultation period for a premises licence application is 28 days. During this time, the notice must be displayed at the premises and advertised in a local newspaper.",explanationZh:"場所執照申請的諮詢期為28天。在此期間，通知必須在場所張貼並在地方報章刊登廣告。",unitId:5},
+  {unit:5,q:"What happens if no valid representations are received during the 28-day consultation?",qZh:"若在28天諮詢期內沒有收到任何有效陳述，會發生什麼？",options:["The application is automatically refused","A hearing must be held","The application is automatically granted","The police must approve it"],correct:2,explanation:"If no valid representations are received during the 28-day consultation period, the licensing authority must automatically grant the licence as applied for.",explanationZh:"若在28天諮詢期內沒有收到任何有效陳述，授權機關必須自動按申請批准執照。",unitId:5},
+  {unit:5,q:"Which of the following is a mandatory condition on ALL premises licences that authorise alcohol sales?",qZh:"以下哪項是所有授權酒精銷售的場所執照的強制條件？",options:["CCTV must be installed","Free drinking water must be provided","SIA door staff must be employed","Challenge 25 must be operated"],correct:1,explanation:"Free potable (drinking) water must be available to customers — this is a mandatory condition on all premises licences that authorise the sale of alcohol.",explanationZh:"必須向顧客提供免費飲用水——這是所有授權酒精銷售的場所執照的強制條件。",unitId:5},
+  {unit:5,q:"What colour must the notice displayed at the premises during the 28-day consultation be?",qZh:"28天諮詢期間在場所展示的通知必須是什麼顏色？",options:["White background with black text","Yellow background with black text","Blue background with white text","Green background with white text"],correct:2,explanation:"The notice displayed at the premises during the application consultation period must have a blue background with white text, and be at least A4 in size.",explanationZh:"在申請諮詢期間在場所展示的通知必須是藍底白字，並且至少A4大小。",unitId:5},
+
+  // UNIT 6 - TENs
+  {unit:6,q:"What is the maximum number of people allowed at a Temporary Event Notice (TEN) activity?",qZh:"臨時活動通知（TEN）活動允許的最多人數是多少？",options:["99","200","499","500"],correct:2,explanation:"The maximum number of persons at a TEN event at any one time is 499. If more are expected, a Premises Licence must be obtained.",explanationZh:"TEN活動同一時間最多499人。若預期超過499人，必須申請場所執照。",unitId:6},
+  {unit:6,q:"How many TENs can a Personal Licence holder submit per year?",qZh:"個人執照持有人每年可提交多少個TENs？",options:["10","25","50","100"],correct:2,explanation:"A Personal Licence holder can submit up to 50 TENs per year, of which no more than 10 can be Late (Emergency) TENs.",explanationZh:"個人執照持有人每年最多可提交50個TENs，其中最多10個可以是緊急TENs。",unitId:6},
+  {unit:6,q:"How many TENs can a non-Personal Licence holder submit per year?",qZh:"非個人執照持有人每年可提交多少個TENs？",options:["2","5","10","15"],correct:1,explanation:"A person who does not hold a Personal Licence can submit up to 5 TENs per year, of which no more than 2 can be Late TENs.",explanationZh:"不持有個人執照的人每年最多可提交5個TENs，其中最多2個可以是緊急TENs。",unitId:6},
+  {unit:6,q:"What is the maximum total number of days in a year that a single premises can be subject to TENs?",qZh:"單一場所每年接受TENs的最大總天數是多少？",options:["7 days","14 days","21 days","28 days"],correct:2,explanation:"The same premises can be subject to a maximum of 15 TENs per year, with a total of no more than 21 days covered by those TENs.",explanationZh:"同一場所每年最多接受15個TENs，所有TENs覆蓋的總天數不超過21天。",unitId:6},
+  {unit:6,q:"What happens if the police object to a Late TEN (submitted 5-9 working days before)?",qZh:"若警察對緊急TEN（提交前5-9個工作日）提出反對，會發生什麼？",options:["A hearing is held and the TEN may be modified","The TEN is automatically withdrawn","The police must give 21 days notice","The TEN proceeds but with conditions"],correct:1,explanation:"If the police (or Environmental Health) object to a Late TEN, it is automatically withdrawn. Unlike standard TENs, there is no hearing opportunity.",explanationZh:"若警察（或環保部門）對緊急TEN提出反對，TEN自動撤回。與標準TENs不同，沒有聆訊機會。",unitId:6},
+  {unit:6,q:"How far in advance must a standard TEN be submitted?",qZh:"標準TEN必須提前多少天提交？",options:["5 working days","7 working days","10 working days","14 working days"],correct:2,explanation:"A standard TEN must be submitted to the licensing authority and police at least 10 working days before the event.",explanationZh:"標準TEN必須在活動前至少10個工作日提交給授權機關和警察。",unitId:6},
+
+  // UNIT 7 - Unauthorised Activity
+  {unit:7,q:"What is the maximum penalty for carrying on a licensable activity without authorisation?",qZh:"在沒有授權的情況下進行須領牌活動的最高刑罰是什麼？",options:["3 months imprisonment and/or £5,000 fine","6 months imprisonment and/or unlimited fine","12 months imprisonment and/or £10,000 fine","A civil penalty only"],correct:1,explanation:"The maximum penalty for carrying on an unauthorised licensable activity is 6 months imprisonment and/or an unlimited fine (since 2015 there is no cap on the fine).",explanationZh:"在沒有授權的情況下進行須領牌活動，最高刑罰為6個月監禁及/或無限額罰款（2015年起不再設頂限）。",unitId:7},
+  {unit:7,q:"Can the police enter premises without a warrant if they suspect an unlicensed licensable activity is taking place?",qZh:"若警察懷疑正在進行未授權的須領牌活動，他們可以無需令狀進入場所嗎？",options:["No, they always need a warrant","Yes, at any time without a warrant","Only between certain hours","Only if accompanied by a licensing officer"],correct:1,explanation:"Police have the power to enter premises without a warrant at any time if they believe a licensable activity is being, or is about to be, carried on without authorisation.",explanationZh:"若警察認為正在或即將在沒有授權的情況下進行須領牌活動，他們有權在任何時間無需令狀進入場所。",unitId:7},
+  {unit:7,q:"How soon must a Magistrates' Court approve a police Closure Notice?",qZh:"治安法院必須在多長時間內批准警察的關閉通知？",options:["6 hours","12 hours","24 hours","48 hours"],correct:2,explanation:"When police issue a Closure Notice, the Magistrates' Court must approve a Closure Order within 24 hours, otherwise the closure notice lapses.",explanationZh:"當警察發出關閉通知時，治安法院必須在24小時內批准關閉令，否則關閉通知失效。",unitId:7},
+  {unit:7,q:"What is the maximum duration of a Magistrates' Court Closure Order?",qZh:"治安法院關閉令的最長期限是多少？",options:["1 month","2 months","3 months","6 months"],correct:2,explanation:"A Magistrates' Court can issue a Closure Order for up to 1 month initially, which can be extended to a maximum of 3 months.",explanationZh:"治安法院可最初發出最長1個月的關閉令，可延長至最長3個月。",unitId:7},
+
+  // UNIT 8 - Protection of Children
+  {unit:8,q:"At what age can a person legally purchase alcohol in England and Wales?",qZh:"在英格蘭及威爾斯，一個人可以合法購買酒精的年齡是多少？",options:["16","17","18","21"],correct:2,explanation:"The legal age to purchase alcohol in England and Wales is 18. This applies to all types of alcoholic drinks in all licensed premises.",explanationZh:"在英格蘭及威爾斯，合法購買酒精的年齡為18歲。這適用於所有持牌場所的所有類型酒精飲品。",unitId:8},
+  {unit:8,q:"Under what circumstances can a 16-year-old consume alcohol in a licensed premises?",qZh:"在什麼情況下，16歲人士可以在持牌場所飲酒？",options:["Never, under any circumstances","When accompanied by a parent or guardian","When consuming beer, cider or wine with a meal if purchased by an adult","When in a private dining room"],correct:2,explanation:"16-17 year olds may consume beer, cider, or wine (not spirits) with a table meal in a licensed premises, BUT the alcohol must be purchased by an adult accompanying them.",explanationZh:"16至17歲人士在持牌場所用餐時可飲用啤酒、蘋果酒或葡萄酒（不包括烈酒），但酒精必須由陪同的成年人購買。",unitId:8},
+  {unit:8,q:"What are the THREE acceptable forms of ID under Challenge 25?",qZh:"Challenge 25下有哪三種可接受的身份證明？",options:["Passport, student ID, PASS card","Photo driving licence, passport, PASS card","Passport, birth certificate, driving licence","Photo ID card, passport, bank card"],correct:1,explanation:"The three acceptable forms of ID are: a photo driving licence (UK), a passport (any country), and a PASS card (bearing the PASS hologram). Student ID and credit cards are NOT acceptable.",explanationZh:"三種可接受的身份證明是：附照片駕駛執照（英國）、護照（任何國家）及PASS卡（帶有PASS防偽標誌）。學生證和信用卡不可接受。",unitId:8},
+  {unit:8,q:"What is the Challenge 25 threshold — who should be asked for ID?",qZh:"Challenge 25的門檻是什麼——應該向誰要求出示身份證明？",options:["Anyone who appears under 18","Anyone who appears under 21","Anyone who appears under 25","Everyone regardless of age"],correct:2,explanation:"Challenge 25 means asking for proof of age from anyone who appears to be under 25. This provides a buffer zone to ensure under-18s are not served.",explanationZh:"Challenge 25意味著向任何看起來25歲以下的人要求出示年齡證明。這提供了一個緩衝區，確保不向18歲以下人士服務。",unitId:8},
+  {unit:8,q:"What is the Fixed Penalty Notice amount for selling alcohol to a person under 18?",qZh:"向18歲以下人士出售酒精的定額罰款是多少？",options:["£50","£90","£150","£500"],correct:1,explanation:"The Fixed Penalty Notice for selling alcohol to an under-18 is £90. If the case goes to court, the maximum fine is Level 5 (unlimited).",explanationZh:"向18歲以下人士出售酒精的定額罰款為90英鎊。若案件進入法院，最高罰款為第5級（無限額）。",unitId:8},
+  {unit:8,q:"What can happen if a premises is convicted of selling alcohol to under-18s for a second time within 3 years?",qZh:"若場所在3年內第二次被定罪向18歲以下人士出售酒精，可能發生什麼？",options:["The DPS loses their personal licence","The premises can be closed for up to 14 days","The premises loses its alcohol licence permanently","The premises must install CCTV"],correct:1,explanation:"If a premises has a second conviction for selling to under-18s within 3 years, police can apply for a Closure Order for persistent sales, closing the premises for up to 14 days.",explanationZh:"若場所在3年內第二次被定罪向18歲以下人士出售酒精，警察可申請屢次出售關閉令，關閉場所最長14天。",unitId:8},
+  {unit:8,q:"Can a 17-year-old employee serve alcohol at a bar?",qZh:"17歲員工可以在吧台銷售酒精嗎？",options:["Yes, with parental consent","Yes, with DPS supervision","No, under-18s cannot sell alcohol from a bar","Yes, during daytime hours only"],correct:2,explanation:"Under-18 staff cannot directly sell alcohol from a bar or till independently. They can handle cash at a till if supervised by an adult, but cannot authorise or make alcohol sales.",explanationZh:"18歲以下員工不能從吧台獨立銷售酒精。若有成人監督，他們可以在收銀機收款，但不能授權或進行酒精銷售。",unitId:8},
+
+  // UNIT 9 - Alcohol
+  {unit:9,q:"What is the minimum ABV (Alcohol by Volume) for a drink to be classified as 'alcohol' under the Licensing Act 2003?",qZh:"根據2003年授權法，飲品被歸類為「酒精」的最低ABV（酒精濃度）是多少？",options:["0.1%","0.5%","1%","1.2%"],correct:1,explanation:"Under the Licensing Act 2003, 'alcohol' means any drink with more than 0.5% ABV. Drinks at 0.5% or below are not regulated and can be sold without a licence.",explanationZh:"根據2003年授權法，「酒精」是指任何ABV超過0.5%的飲品。0.5%或以下的飲品不受管制，無需執照即可銷售。",unitId:9},
+  {unit:9,q:"How many units of alcohol are in 1 pint (568ml) of 4% ABV beer?",qZh:"1品脫（568毫升）4% ABV啤酒含有多少個酒精單位？",options:["1.5 units","2.27 units","2.84 units","3.5 units"],correct:1,explanation:"Units = (ABV% × ml) ÷ 1000 = (4 × 568) ÷ 1000 = 2272 ÷ 1000 = 2.27 units.",explanationZh:"單位數 = (ABV% × 毫升數) ÷ 1000 = (4 × 568) ÷ 1000 = 2272 ÷ 1000 = 2.27單位。",unitId:9},
+  {unit:9,q:"What is the UK government's recommended maximum weekly alcohol intake for adults?",qZh:"英國政府建議成人每週最多攝取多少酒精單位？",options:["10 units","14 units","21 units","28 units"],correct:1,explanation:"The UK government recommends adults do not regularly drink more than 14 units per week. This should be spread over 3 or more days.",explanationZh:"英國政府建議成人每週定期飲酒不超過14個單位。應分散於3天或以上飲用。",unitId:9},
+
+  // UNIT 10 - Disorder
+  {unit:10,q:"What is a Cumulative Impact Policy (CIP)?",qZh:"什麼是累積影響政策（CIP）？",options:["A policy requiring all premises to close at the same time","A policy adopted where the density of licensed premises is causing problems in an area","A policy requiring premises to contribute to crime reduction schemes","A national government policy on alcohol harm"],correct:1,explanation:"A Cumulative Impact Policy (CIP) is adopted by a licensing authority in areas where the number of premises is causing problems. New applicants must rebut the presumption that their premises will add to these problems.",explanationZh:"累積影響政策（CIP）由授權機關在場所數量引致問題的地區採納。新申請人必須反駁其場所將加劇這些問題的假設。",unitId:10},
+  {unit:10,q:"After a licence review hearing, what is the most severe outcome a licensing committee can impose?",qZh:"執照審查聆訊後，授權委員會可施加的最嚴厲結果是什麼？",options:["Add conditions to the licence","Suspend the licence for 3 months","Remove the DPS","Revoke the licence"],correct:3,explanation:"The most severe outcome of a licence review is revocation (cancellation) of the licence. This is considered a last resort when other measures have failed or are insufficient.",explanationZh:"執照審查最嚴厲的結果是撤銷（取消）執照。當其他措施已失效或不足夠時，這被視為最後手段。",unitId:10},
+  {unit:10,q:"Within how many days must an appeal against a licence review decision be made?",qZh:"對執照審查決定的上訴必須在多少天內提出？",options:["7 days","14 days","21 days","28 days"],correct:2,explanation:"An appeal against a licensing committee's decision must be made to the Magistrates' Court within 21 days of the decision.",explanationZh:"對授權委員會決定的上訴必須在決定作出後21天內向治安法院提出。",unitId:10},
+  {unit:10,q:"A premises can be held responsible for disorder caused by customers in which locations?",qZh:"場所可能對顧客在哪些地點造成的失序負責？",options:["Only inside the premises","Inside the premises and the immediate entrance","Inside and outside — including car parks and nearby streets","Only if disorder occurs within 10 metres of the premises"],correct:2,explanation:"A premises can be held responsible for disorder caused by its customers not just inside, but also in areas immediately outside, including car parks, queuing areas, and nearby streets.",explanationZh:"場所不僅對場所內，還需對顧客在外部區域造成的失序負責，包括停車場、排隊區域及附近街道。",unitId:10}
+];
+
+// ═══════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════
+let currentNotesUnit = null;
+let notesLangZh = false;
+let quizLangZh = false;
+let quizQuestions = [];
+let quizIndex = 0;
+let quizAnswers = [];
+let quizAnswered = false;
+let currentQuizLinkUnit = null;
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init(){
+  renderUnitList();
+  renderTopicGrid();
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+
+function showHomeTab(tab, el){
+  document.querySelectorAll('.home-nav-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('home-notes').style.display = tab==='notes'?'block':'none';
+  document.getElementById('home-quiz').style.display = tab==='quiz'?'block':'none';
+}
+
+function renderUnitList(){
+  const list = document.getElementById('home-notes');
+  list.innerHTML = UNITS.map(u=>`
+    <div class="unit-card" onclick="openUnit(${u.id})">
+      <div>
+        <div class="unit-num">Unit ${u.num}</div>
+        <div class="unit-title">${u.title}</div>
+      </div>
+      <div class="unit-arrow">→</div>
+    </div>
+  `).join('');
+}
+
+function openUnit(id){
+  currentNotesUnit = UNITS.find(u=>u.id===id);
+  notesLangZh = false;
+  document.getElementById('notes-lang-btn').classList.remove('zh');
+  document.getElementById('notes-lang-btn').textContent='中文';
+  renderNotes();
+  showScreen('notes');
+}
+
+function renderNotes(){
+  const u = currentNotesUnit;
+  let h = `<div class="notes-eyebrow">Unit ${u.num}</div>`;
+  h += `<div class="notes-title">${notesLangZh ? u.titleZh : u.title}</div>`;
+  u.sections.forEach((s,i)=>{
+    h += `<div class="note-section">`;
+    h += `<div class="note-heading">${notesLangZh ? s.headingZh : s.heading}</div>`;
+    h += `<div class="note-body">${notesLangZh ? s.bodyZh : s.body}</div>`;
+    if(s.keyFacts){
+      const facts = notesLangZh ? s.keyFactsZh : s.keyFacts;
+      facts.forEach(f=>{
+        h += `<div class="key-fact">⚡ ${f}</div>`;
+      });
+    }
+    h += `</div>`;
+  });
+  document.getElementById('notes-content').innerHTML = h;
+}
+
+function toggleNotesLang(){
+  notesLangZh = !notesLangZh;
+  const btn = document.getElementById('notes-lang-btn');
+  btn.classList.toggle('zh', notesLangZh);
+  btn.textContent = notesLangZh ? 'EN' : '中文';
+  renderNotes();
+}
+
+// ═══════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════
+function renderTopicGrid(){
+  const grid = document.getElementById('topic-grid');
+  grid.innerHTML = UNITS.map(u=>`
+    <button class="quiz-topic-btn selected" data-unit="${u.id}" onclick="toggleTopic(this,${u.id})">
+      ${u.num}. ${u.title.substring(0,22)}...
+    </button>
+  `).join('');
+}
+
+function toggleTopic(btn, id){
+  btn.classList.toggle('selected');
+}
+
+function getSelectedUnits(){
+  return Array.from(document.querySelectorAll('.quiz-topic-btn.selected')).map(b=>parseInt(b.dataset.unit));
+}
+
+function startQuiz(){
+  const n = parseInt(document.getElementById('q-count').value);
+  const selectedUnits = getSelectedUnits();
+  if(selectedUnits.length===0){alert('Please select at least one topic.');return;}
+  const pool = ALL_QUESTIONS.filter(q=>selectedUnits.includes(q.unit));
+  if(pool.length===0){alert('No questions available for selected topics.');return;}
+  // Shuffle and pick n
+  const shuffled = [...pool].sort(()=>Math.random()-0.5);
+  quizQuestions = shuffled.slice(0, Math.min(n, shuffled.length));
+  quizIndex = 0;
+  quizAnswers = [];
+  quizLangZh = false;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = quizQuestions[quizIndex];
+  quizAnswered = false;
+  const pct = ((quizIndex)/quizQuestions.length*100).toFixed(0);
+  document.getElementById('q-progress').style.width = pct+'%';
+  document.getElementById('q-num').textContent = `Question ${quizIndex+1} of ${quizQuestions.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-text-zh').textContent = q.qZh;
+  document.getElementById('q-text-zh').style.display = quizLangZh?'block':'none';
+  // Options
+  const optHtml = q.options.map((opt,i)=>`
+    <button class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${opt}</button>
+  `).join('');
+  document.getElementById('q-options').innerHTML = optHtml;
+  document.getElementById('q-feedback').style.display='none';
+  document.getElementById('q-next-btn').style.display='none';
+  document.getElementById('feedback-zh').style.display='none';
+  // Lang button
+  const lb = document.getElementById('quiz-lang-btn');
+  lb.classList.toggle('zh',quizLangZh);
+  lb.textContent = quizLangZh?'EN':'中文';
+}
+
+function selectAnswer(idx){
+  if(quizAnswered)return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const correct = idx === q.correct;
+  quizAnswers.push({q, chosen:idx, correct});
+  // Style options
+  document.querySelectorAll('.quiz-option').forEach((btn,i)=>{
+    btn.classList.add('disabled');
+    if(i===q.correct)btn.classList.add('show-correct');
+    if(i===idx && !correct)btn.classList.add('wrong');
+  });
+  // Show feedback
+  document.getElementById('feedback-text').textContent = q.explanation;
+  document.getElementById('feedback-zh').textContent = q.explanationZh;
+  document.getElementById('feedback-zh').style.display = quizLangZh?'block':'none';
+  currentQuizLinkUnit = q.unitId;
+  document.getElementById('q-feedback').style.display='block';
+  document.getElementById('q-next-btn').style.display='block';
+  document.getElementById('q-next-btn').textContent = quizIndex+1 < quizQuestions.length ? 'Next Question →' : 'See Results →';
+}
+
+function toggleQuizLang(){
+  quizLangZh = !quizLangZh;
+  const btn = document.getElementById('quiz-lang-btn');
+  btn.classList.toggle('zh', quizLangZh);
+  btn.textContent = quizLangZh?'EN':'中文';
+  document.getElementById('q-text-zh').style.display = quizLangZh?'block':'none';
+  document.getElementById('feedback-zh').style.display = (quizAnswered&&quizLangZh)?'block':'none';
+}
+
+function goToNoteFromQuiz(){
+  if(currentQuizLinkUnit){
+    openUnit(currentQuizLinkUnit);
+  }
+}
+
+function nextQuestion(){
+  quizIndex++;
+  if(quizIndex >= quizQuestions.length){
+    showResults();
+  }else{
+    renderQuestion();
+  }
+}
+
+function showResults(){
+  const correct = quizAnswers.filter(a=>a.correct).length;
+  const total = quizAnswers.length;
+  const pct = Math.round(correct/total*100);
+  const pass = pct >= 75;
+  let h = `
+    <div class="result-eyebrow">Quiz Complete</div>
+    <div class="result-title">${pass?'Well done!':'Keep going!'}</div>
+    <div class="result-score">${correct}/${total}</div>
+    <div class="result-sub">${pct}% — ${pass?'PASS ✓':'Not yet — aim for 75%'}</div>
+    <div class="result-list">
+  `;
+  quizAnswers.forEach((a,i)=>{
+    const icon = a.correct ? '✓' : '✗';
+    const cls = a.correct ? 'result-item-correct' : 'result-item-wrong';
+    h += `<div class="result-item">
+      <div class="result-item-q">${i+1}. ${a.q.q}</div>
+      <div class="result-item-ans ${cls}">${icon} ${a.q.options[a.chosen]}</div>
+      ${!a.correct?`<div class="result-item-ans result-item-correct">✓ ${a.q.options[a.q.correct]}</div>`:''}
+      <div class="result-item-link" onclick="openUnit(${a.q.unitId})">📖 Review Unit ${a.q.unitId}</div>
+    </div>`;
+  });
+  h += `</div>`;
+  h += `<button class="result-retry-btn" onclick="showScreen('home')">Back to Home</button>`;
+  document.getElementById('results-content').innerHTML = h;
+  showScreen('results');
+}
+
+init();
+</script>
+</body>
+</html>
