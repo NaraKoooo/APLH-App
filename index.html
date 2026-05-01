@@ -20,7 +20,7 @@ body{font-family:'Inter',sans-serif;background:var(--white);color:var(--black);m
 .home-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:0.5rem;}
 .home-title{font-family:'Fraunces',serif;font-size:42px;line-height:1.1;margin-bottom:0.25rem;}
 .home-sub{font-size:15px;color:var(--grey);margin-bottom:2rem;}
-.home-nav{display:flex;gap:10px;padding:0 1.75rem;margin-bottom:2rem;}
+.home-nav{display:flex;gap:6px;padding:0 1.75rem;margin-bottom:2rem;flex-wrap:wrap;}
 .home-nav-btn{flex:1;padding:12px;border:1.5px solid var(--border);border-radius:100px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;background:none;color:var(--grey);transition:all 0.15s;text-align:center;}
 .home-nav-btn.active{background:var(--black);color:var(--white);border-color:var(--black);}
 .unit-list{padding:0 1.75rem 6rem;}
@@ -115,9 +115,24 @@ body{font-family:'Inter',sans-serif;background:var(--white);color:var(--black);m
   <div class="home-nav">
     <button class="home-nav-btn active" onclick="showHomeTab('notes',this)">Study Notes</button>
     <button class="home-nav-btn" onclick="showHomeTab('quiz',this)">Practice Quiz</button>
+    <button class="home-nav-btn" onclick="showHomeTab('mock',this)">Mock Exam</button>
   </div>
   <div id="home-notes" class="unit-list">
     <!-- Units injected by JS -->
+  </div>
+  <div id="home-mock" style="display:none;padding:0 1.75rem;">
+    <div class="quiz-setup">
+      <div class="quiz-title">Mock Exam</div>
+      <div class="quiz-sub">Simulate the real BIIAB APLH exam. 40 official questions, 40 minutes, 70% pass mark (28/40). Based on the official BIIAB specimen paper.</div>
+      <div style="background:var(--light);border-left:3px solid var(--black);padding:12px 14px;margin-bottom:1.5rem;font-size:13px;line-height:1.7;">
+        <strong>Exam conditions:</strong><br>
+        ✓ 40 questions from the official BIIAB specimen paper<br>
+        ✓ Pass mark: 28/40 (70%)<br>
+        ✓ Questions appear in random order<br>
+        ✓ Instant feedback after each answer
+      </div>
+      <button class="quiz-start-btn" onclick="startMockExam()">Start Mock Exam →</button>
+    </div>
   </div>
   <div id="home-quiz" style="display:none;padding:0 1.75rem;">
     <div class="quiz-setup">
@@ -187,16 +202,16 @@ const UNITS = [
         headingZh:"什麼是APLH？",
         body:"The Award for Personal Licence Holders (APLH) is an accredited qualification required to apply for a Personal Licence in England and Wales. It covers the Licensing Act 2003, licensable activities, responsibilities of licence holders, and protection of children.",
         bodyZh:"個人執照持有人資格（APLH）是在英格蘭及威爾斯申請個人執照所需的認可資格。涵蓋2003年授權法、須領牌活動、執照持有人的責任及保護兒童等內容。",
-        keyFacts:["APLH is required to become a Designated Premises Supervisor (DPS)","Applies to England and Wales only","Exam: 40 multiple choice questions, 75% pass mark (30/40)","Duration: 1 hour"],
-        keyFactsZh:["APLH是成為指定場所監督員（DPS）的必要條件","只適用於英格蘭及威爾斯","考試：40道選擇題，75%合格（30/40）","時間：1小時"]
+        keyFacts:["APLH is required to become a Designated Premises Supervisor (DPS)","Applies to England and Wales only","Exam: 40 multiple choice questions, 70% pass mark (28/40)","Duration: 40 minutes"],
+        keyFactsZh:["APLH是成為指定場所監督員（DPS）的必要條件","只適用於英格蘭及威爾斯","考試：40道選擇題，70%合格（28/40）","時間：40分鐘"]
       },
       {
         heading:"Your Exam Format",
         headingZh:"考試形式",
-        body:"The APLH exam consists of 40 multiple choice questions. You need to score at least 30 out of 40 (75%) to pass. The exam lasts 1 hour. Questions cover all units of the course including the Licensing Act 2003, personal licences, premises licences, TENs, and protection of children.",
-        bodyZh:"APLH考試由40道選擇題組成。需要答對至少30題（75%）才能合格。考試時間為1小時。題目涵蓋課程所有單元，包括2003年授權法、個人執照、場所執照、臨時活動通知及保護兒童等。",
-        keyFacts:["40 questions total","Pass mark: 30/40 (75%)","Time allowed: 1 hour","Multiple choice format — 4 options per question"],
-        keyFactsZh:["共40題","合格分數：30/40（75%）","考試時間：1小時","選擇題——每題4個選項"]
+        body:"The APLH exam consists of 40 multiple choice questions. You need to score at least 28 out of 40 (70%) to pass. The exam lasts 40 minutes. Questions cover all units of the course including the Licensing Act 2003, personal licences, premises licences, TENs, and protection of children.",
+        bodyZh:"APLH考試由40道選擇題組成。需要答對至少28題（70%）才能合格。考試時間為40分鐘。題目涵蓋課程所有單元，包括2003年授權法、個人執照、場所執照、臨時活動通知及保護兒童等。",
+        keyFacts:["40 questions total","Pass mark: 28/40 (70%)","Time allowed: 40 minutes","Multiple choice format — 4 options per question"],
+        keyFactsZh:["共40題","合格分數：28/40（70%）","考試時間：40分鐘","選擇題——每題4個選項"]
       }
     ]
   },
@@ -474,12 +489,59 @@ const UNITS = [
 ];
 
 // ═══════════════════════════════════════════
+// BIIAB OFFICIAL MOCK EXAM QUESTIONS (40 Qs)
+// Source: BIIAB APLH Specimen Paper
+// ═══════════════════════════════════════════
+const MOCK_QUESTIONS = [
+  {q:"A personal licence entitles the holder to:",qZh:"個人執照授權持有人：",options:["Provide Amusement with Prizes (AWP) machines","Provide large scale public entertainment events","Sell hot food and hot drinks late at night","Sell or authorise the sale of alcohol"],correct:3,explanation:"A personal licence authorises the holder to sell or authorise the retail sale of alcohol. It does not cover entertainment, AWP machines, or late night refreshment.",explanationZh:"個人執照授權持有人銷售或批准酒精零售銷售。不涵蓋娛樂、AWP機器或深夜小食。",unitId:3},
+  {q:"How long does a personal licence remain valid?",qZh:"個人執照的有效期是多長？",options:["Indefinitely","Undetermined","A length of time not exceeding 5 years","A length of time not exceeding 15 years"],correct:0,explanation:"A personal licence remains valid indefinitely — it does not expire. However, it can be revoked, suspended, or surrendered.",explanationZh:"個人執照永久有效——沒有到期日。但可被撤銷、暫停或放棄。",unitId:3},
+  {q:"An application for a personal licence must be made to the relevant:",qZh:"個人執照申請必須向哪個機構提交？",options:["Environmental Health authority","Government department","Planning Department","Licensing authority"],correct:3,explanation:"An application for a personal licence must be made to the relevant licensing authority (local council). Not the government, planning, or environmental health.",explanationZh:"個人執照申請必須向相關授權機關（地方議會）提交，而非政府、規劃或環保部門。",unitId:3},
+  {q:"A personal licence may not be granted if the applicant:",qZh:"如果申請人有以下情況，個人執照可能不獲批准：",options:["Does not have a premises licence","Has an unspent relevant offence","Lives outside the UK","Is over 18"],correct:1,explanation:"A personal licence may not be granted if the applicant has an unspent relevant offence. Having no premises licence, living outside the UK, or being over 18 are not grounds for refusal.",explanationZh:"若申請人有未消除的相關罪行，個人執照可能不獲批准。沒有場所執照、住在英國以外或年齡超過18歲不是拒絕的理由。",unitId:3},
+  {q:"What change of details must a personal licence holder report to the licensing authority?",qZh:"個人執照持有人必須向授權機關報告哪些資料變更？",options:["Job title","Place of work","Name and/or home address","Name of the premises where employed"],correct:2,explanation:"A personal licence holder must notify the licensing authority of any change of name and/or home address. Changes in job title or place of work do not need to be reported.",explanationZh:"個人執照持有人必須通知授權機關姓名及/或住址的任何變更。職位或工作地點的變更無需申報。",unitId:3},
+  {q:"What could happen if a personal licence holder is convicted of driving with excess alcohol in their body?",qZh:"若個人執照持有人被定罪酒後駕車，可能發生什麼？",options:["Their personal licence can be forfeited","They will have to re-train in basic licensing law","Their personal licence will be valid for a shorter period","The number of premises they can work in will be reduced"],correct:0,explanation:"If a personal licence holder is convicted of drink driving (a relevant offence), their personal licence can be forfeited by the court.",explanationZh:"若個人執照持有人被定罪酒後駕車（屬相關罪行），法院可沒收其個人執照。",unitId:3},
+  {q:"The purpose of a licensing policy is to show how:",qZh:"授權政策的目的是說明：",options:["Environmental Health will monitor the area for noise disturbance","Local hospitals will deal with drink related illnesses and injuries","The designated premises supervisors will be chosen for the area","The licensing authority intends to promote the licensing objectives"],correct:3,explanation:"A licensing policy (Statement of Licensing Policy) sets out how the licensing authority intends to promote the four licensing objectives in its area.",explanationZh:"授權政策（授權政策聲明）說明授權機關如何在其地區推廣四大許可目標。",unitId:2},
+  {q:"Each licensing authority is responsible for appointing a licensing committee consisting of no more than:",qZh:"每個授權機關負責任命一個授權委員會，成員人數不超過：",options:["5 members","10 members","15 members","20 members"],correct:2,explanation:"Each licensing authority must appoint a licensing committee of between 10 and 15 elected members (councillors). The maximum is 15 members.",explanationZh:"每個授權機關必須任命一個由10至15名民選議員組成的授權委員會，最多15名成員。",unitId:2},
+  {q:"Community Safety Partnerships have been set up to:",qZh:"社區安全合作組織的設立目的是：",options:["Increase customer service standards by reducing disorder","Reduce crime and disorder through the local authority and police","Remove crime by personal licence holders taking regular crime watch shifts","Set standards for responsible drinks promotions in the local area"],correct:1,explanation:"Community Safety Partnerships bring together the local authority, police, and other agencies to reduce crime and disorder.",explanationZh:"社區安全合作組織將地方機關、警察及其他機構聯合起來，以減少犯罪和失序。",unitId:2},
+  {q:"Which of these is a licensing objective?",qZh:"以下哪項是許可目標？",options:["Prevention of alcohol addiction","Prevention of crime and disorder","Prosecution of known drug dealers","Prosecution of underage drinkers"],correct:1,explanation:"Prevention of Crime and Disorder is one of the four licensing objectives. The others are Public Safety, Prevention of Public Nuisance, and Protection of Children from Harm.",explanationZh:"預防犯罪與失序是四大許可目標之一。其他三個是公共安全、預防公共滋擾和保護兒童免受傷害。",unitId:2},
+  {q:"An unauthorised licensable activity is:",qZh:"未授權的須領牌活動是指：",options:["One not agreed by the designated premises supervisor","One not covered by a premises licence, club premises certificate or temporary event notice","One provided for members of the public who are trouble makers","One which neighbours have complained about"],correct:1,explanation:"An unauthorised licensable activity is one that is not covered by a premises licence, club premises certificate, or temporary event notice (TEN).",explanationZh:"未授權的須領牌活動是指沒有場所執照、俱樂部場所證書或臨時活動通知（TEN）覆蓋的活動。",unitId:4},
+  {q:"A drink is classed as alcohol if its ABV is more than:",qZh:"根據法律，飲品的ABV超過多少才被歸類為酒精？",options:["0.5%","1.0%","1.5%","2.0%"],correct:0,explanation:"Under the Licensing Act 2003, a drink is classified as alcohol if its ABV (Alcohol by Volume) is more than 0.5%.",explanationZh:"根據2003年授權法，ABV（酒精濃度）超過0.5%的飲品被歸類為酒精。",unitId:9},
+  {q:"What unit of measurement will indicate how much alcohol is contained in a drink?",qZh:"哪個計量單位表示飲品中含有多少酒精？",options:["Average ethanol amount","Typical retail ethanol volume","Percentage alcohol by volume","Standard average alcohol quantity"],correct:2,explanation:"The strength of an alcoholic drink is measured by its ABV — Percentage Alcohol by Volume.",explanationZh:"酒精飲品的濃度以ABV（酒精濃度百分比）衡量。",unitId:9},
+  {q:"To keep risks at a low level, the UK Chief Medical Officer recommends it is safest not to drink regularly more than:",qZh:"英國首席醫療官建議，為保持低風險，定期飲酒不應超過多少單位？",options:["14 units","16 units","18 units","20 units"],correct:0,explanation:"The UK Chief Medical Officer recommends that both men and women should not regularly drink more than 14 units of alcohol per week.",explanationZh:"英國首席醫療官建議男女每週定期飲酒不超過14個酒精單位。",unitId:9},
+  {q:"The time it takes for one unit of alcohol to be removed from the body is about:",qZh:"身體清除一個酒精單位大約需要多長時間？",options:["One hour","Two hours","Three hours","Four hours"],correct:0,explanation:"On average, the liver processes and removes approximately one unit of alcohol per hour. This rate cannot be speeded up by coffee, food, or exercise.",explanationZh:"平均而言，肝臟每小時處理並清除約一個酒精單位。這個速度不能通過咖啡、食物或運動加快。",unitId:9},
+  {q:"A premises licence authorises the use of specific premises for:",qZh:"場所執照授權在特定場所進行：",options:["One or more licensable activities","Showing live football and rugby","Playing darts and pool","Political meetings"],correct:0,explanation:"A premises licence authorises the use of specific premises for one or more licensable activities under the Licensing Act 2003.",explanationZh:"場所執照授權在特定場所進行一項或多項2003年授權法下的須領牌活動。",unitId:5},
+  {q:"Under the Licensing Act 2003, which of these is a licensable activity?",qZh:"根據2003年授權法，以下哪項是須領牌活動？",options:["Provision of fund raising raffles for charity","Provision of live televised football","Supply of alcohol on club premises","Supply of tobacco products"],correct:2,explanation:"Supply of alcohol on club premises is a licensable activity. Charity raffles, televised football, and tobacco sales are not licensable activities under the Act.",explanationZh:"在俱樂部場所供應酒精是須領牌活動。慈善抽獎、電視足球和煙草銷售不是授權法下的須領牌活動。",unitId:4},
+  {q:"What is the purpose of reviewing a premises licence?",qZh:"審查場所執照的目的是什麼？",options:["To approve the process for hiring staff","To ensure that the licensing objectives are being promoted","To improve customer service standards","To maximise turnover and sales"],correct:1,explanation:"The purpose of reviewing a premises licence is to ensure that the licensing objectives are being promoted.",explanationZh:"審查場所執照的目的是確保推廣許可目標。",unitId:5},
+  {q:"Which of these is a mandatory condition attached to a premises licence which authorises the retail sale of alcohol?",qZh:"以下哪項是授權酒精零售銷售的場所執照的強制條件？",options:["A designated premises supervisor must be appointed for the premises","A personal licence holder must be present for every sale of alcohol","Every member of bar staff must hold a licensing qualification","The premises licence holder must hold a personal licence"],correct:0,explanation:"A mandatory condition on all premises licences authorising retail sale of alcohol is that a Designated Premises Supervisor (DPS) must be appointed.",explanationZh:"所有授權酒精零售銷售的場所執照的強制條件是必須任命一名指定場所監督員（DPS）。",unitId:5},
+  {q:"The maximum penalty for selling alcohol outside the hours authorised by a premises licence is:",qZh:"在場所執照授權時間以外銷售酒精的最高刑罰是：",options:["£10,000 fine and/or 1 month imprisonment","£15,000 fine and/or 3 months imprisonment","An unlimited fine and/or 6 months imprisonment","A discretionary fine and/or 9 months imprisonment"],correct:2,explanation:"The maximum penalty for selling alcohol outside the authorised hours is an unlimited fine and/or 6 months imprisonment.",explanationZh:"在授權時間以外銷售酒精的最高刑罰是無限額罰款及/或6個月監禁。",unitId:5},
+  {q:"The role of the designated premises supervisor on licensed premises is to:",qZh:"持牌場所指定場所監督員的職責是：",options:["Be in day-to-day control of the premises","Be responsible for all stock of food and drink","Design and plan the layout of the premises","Personally open and close the premises everyday"],correct:0,explanation:"The DPS is the person who is in day-to-day control of the premises with respect to alcohol sales.",explanationZh:"DPS是負責場所酒精銷售日常管理的人員。",unitId:3},
+  {q:"If not already covered by the premises licence, which one of these events would require a temporary event notice?",qZh:"若未被場所執照覆蓋，以下哪項活動需要臨時活動通知？",options:["The sale of food between the hours of 9.00 am and 5.00 pm","The retail sale of non-alcoholic cold drinks","The public performance of a dance to an audience after 11.00 pm","The rehearsal of a play between the hours of 10.00 am and 4.00 pm"],correct:2,explanation:"A public performance of dance is regulated entertainment and would require a TEN if not covered by the premises licence.",explanationZh:"公開舞蹈表演是受規管娛樂，若未被場所執照覆蓋，需要TEN。",unitId:6},
+  {q:"What is the maximum number of temporary event notices a personal licence holder can give in a calendar year?",qZh:"個人執照持有人在一個日曆年內可提交的最多臨時活動通知數量是多少？",options:["50","75","100","125"],correct:0,explanation:"A personal licence holder can give a maximum of 50 TENs in a calendar year, of which no more than 10 can be late (emergency) TENs.",explanationZh:"個人執照持有人每年最多可提交50個TENs，其中最多10個可以是緊急TENs。",unitId:6},
+  {q:"Which of these would NOT be classed as an irresponsible drinks promotion?",qZh:"以下哪項不會被歸類為不負責任的飲品促銷？",options:["Offering a free pint of beer every time a football team scores a goal","Rewarding customers with free alcohol if they drink quickly","All you can drink for £10 offers","Offering a bottle of wine as a raffle prize"],correct:3,explanation:"Offering a bottle of wine as a raffle prize is NOT an irresponsible drinks promotion. Promotions that encourage rapid or excessive consumption are irresponsible.",explanationZh:"以抽獎方式提供一瓶葡萄酒不是不負責任的飲品促銷。鼓勵快速或過量飲酒的促銷才是不負責任的。",unitId:10},
+  {q:"If controlled drug activity is allowed on licensed premises, the premises licence could be:",qZh:"若持牌場所允許受控藥物活動，場所執照可能被：",options:["Amended by the police","Endorsed by the Environmental Health Inspector","Reviewed by the Planning Department","Revoked by the licensing authority"],correct:3,explanation:"If controlled drug activity is allowed on licensed premises, the premises licence can be reviewed and ultimately revoked by the licensing authority.",explanationZh:"若持牌場所允許受控藥物活動，場所執照可被授權機關審查並最終撤銷。",unitId:10},
+  {q:"If a police officer witnesses the sale of alcohol to a drunk, what value fixed penalty fine can they impose?",qZh:"若警察目睹向醉酒人士出售酒精，可施加多少定額罰款？",options:["£40","£70","£90","£120"],correct:2,explanation:"A police officer can issue a Fixed Penalty Notice of £90 for selling alcohol to a drunk person.",explanationZh:"警察可就向醉酒人士出售酒精發出90英鎊的定額罰款通知。",unitId:10},
+  {q:"Who can authorise underage persons to carry out test purchasing on licensed premises?",qZh:"誰可以授權未成年人在持牌場所進行測試購買？",options:["Food hygiene officers","Local Magistrates","School inspectors","Weights and Measures inspectors"],correct:3,explanation:"Weights and Measures inspectors (Trading Standards) can authorise underage persons to carry out test purchasing operations on licensed premises.",explanationZh:"度量衡督察（交易標準）可授權未成年人在持牌場所進行測試購買行動。",unitId:8},
+  {q:"Which of these is the most reliable document for proof of age?",qZh:"以下哪項是最可靠的年齡證明文件？",options:["A bank statement","A credit card","A valid photo driving licence","A utility bill"],correct:2,explanation:"A valid photo driving licence is one of the three acceptable forms of proof of age (along with a passport and a PASS card).",explanationZh:"有效的附照片駕駛執照是三種可接受的年齡證明之一（連同護照和PASS卡）。",unitId:8},
+  {q:"At what age can a person buy a lottery ticket?",qZh:"一個人可以購買彩票的年齡是多少歲？",options:["16","18","21","25"],correct:1,explanation:"The minimum age to buy a National Lottery ticket in the UK is 18 (raised from 16 in 2021).",explanationZh:"在英國購買國家彩票的最低年齡為18歲（2021年由16歲提高至18歲）。",unitId:8},
+  {q:"On what grounds can the Magistrates Court issue a closure order?",qZh:"治安法院可以基於什麼理由發出關閉令？",options:["Noise from the premises is causing a serious public nuisance","Rubbish is being produced on the premises","There are too many people queuing to enter the premises","There has been an increase in alcohol related injuries"],correct:0,explanation:"The Magistrates Court can issue a closure order if noise from the premises is causing a serious public nuisance.",explanationZh:"若場所的噪音造成嚴重公共滋擾，治安法院可發出關閉令。",unitId:10},
+  {q:"The police can apply for a closure notice if:",qZh:"警察可以在以下情況申請關閉通知：",options:["Too many people have an interest in the business","There are too few customers frequenting the premises","Disorder is either taking place, or is likely to take place at the premises","The designated premises supervisor is not always on the premises"],correct:2,explanation:"The police can apply for a closure notice if disorder is taking place or is likely to take place at the premises.",explanationZh:"若場所正在或可能發生失序，警察可申請關閉通知。",unitId:10},
+  {q:"Which of these activities could be classed as regulated entertainment?",qZh:"以下哪項活動可被歸類為受規管娛樂？",options:["Live television broadcasts","Morris dancing","Outdoor sporting activities","Performance of dance to more than 500 people"],correct:3,explanation:"Performance of dance to an audience of more than 500 people is regulated entertainment.",explanationZh:"向500人以上觀眾表演舞蹈是受規管娛樂。",unitId:4},
+  {q:"When is the sale of alcohol on or from a vehicle allowed?",qZh:"在什麼情況下允許在車輛上或從車輛銷售酒精？",options:["At any time","Never","When the vehicle is temporarily parked","When the vehicle is travelling at low speeds"],correct:2,explanation:"The sale of alcohol from a vehicle is only permitted when the vehicle is parked (temporarily stationary).",explanationZh:"只有在車輛停泊（暫時靜止）時才允許從車輛銷售酒精。",unitId:4},
+  {q:"It is an offence to serve alcohol to a person who is:",qZh:"向以下哪類人士提供酒精是罪行？",options:["A local brewer","A local Magistrate","Driving","Drunk"],correct:3,explanation:"It is a criminal offence to sell or supply alcohol to a person who is drunk.",explanationZh:"向醉酒人士出售或供應酒精是刑事罪行。",unitId:10},
+  {q:"Which alcoholic drinks may a 16 year old, accompanied by an adult, consume at a table meal on licensed premises?",qZh:"16歲人士在成年人陪同下，在持牌場所用餐時可飲用哪些酒精飲品？",options:["Beer, cider and spirits","Beer, wine and cider","Cider, spirits and wine","Spirits, beer and wine"],correct:1,explanation:"A 16 or 17 year old may consume beer, wine, or cider (but NOT spirits) with a table meal on licensed premises, provided an adult purchases the alcohol.",explanationZh:"16至17歲人士在成年人購買酒精的前提下，可在持牌場所用餐時飲用啤酒、葡萄酒或蘋果酒（但不包括烈酒）。",unitId:8},
+  {q:"What is the importance of the licensing objectives?",qZh:"許可目標的重要性是什麼？",options:["They provide licence holders with the knowledge they need to run a licensed premises","They provide the framework of licensing law","They help the police to carry out their roles","They help the licensing authorities to issue personal licences"],correct:1,explanation:"The licensing objectives provide the framework of licensing law. All licensing decisions must be made with a view to promoting these four objectives.",explanationZh:"許可目標提供授權法律的框架。所有授權決定必須以推廣這四個目標為目的。",unitId:2},
+  {q:"A personal licence holder must produce their licence for inspection when requested by:",qZh:"個人執照持有人在以下哪類人士要求時必須出示執照供檢查？",options:["A fire officer","A local resident","A police officer","A traffic warden"],correct:2,explanation:"A personal licence holder must produce their licence for inspection when requested by a police officer or an authorised person.",explanationZh:"個人執照持有人在警察或授權人員要求時必須出示執照供檢查。",unitId:3},
+  {q:"When do HM Revenue and Customs officers have the legal right to enter licensed premises to remove goods liable to forfeiture?",qZh:"英國稅務海關總署人員在什麼情況下有法律權利進入持牌場所沒收應沒收的貨物？",options:["If the appropriate duty has not been paid","If they are to be sold to the public","If they have not been produced in the UK","If they were bought from dealers in the EU"],correct:0,explanation:"HM Revenue and Customs officers have the right to enter licensed premises to remove goods if the appropriate duty has not been paid on those goods.",explanationZh:"若相關貨物未繳納適當稅款，英國稅務海關總署人員有權進入持牌場所沒收貨物。",unitId:5},
+  {q:"If a personal licence holder is charged with a relevant offence, they must:",qZh:"若個人執照持有人被控犯相關罪行，他們必須：",options:["Give their licence to the court within 14 days","Give their licence to the police within 21 days","Notify the court of their personal licence","Notify the local PubWatch scheme"],correct:2,explanation:"If a personal licence holder is charged with a relevant offence, they must notify the court of their personal licence.",explanationZh:"若個人執照持有人被控犯相關罪行，必須通知法院其個人執照的存在。",unitId:3},
+  {q:"What is the minimum age at which a person can legally be sold alcohol on licensed premises?",qZh:"在持牌場所合法出售酒精給一個人的最低年齡是多少？",options:["16","18","20","22"],correct:1,explanation:"The minimum age at which a person can legally be sold alcohol on licensed premises in England and Wales is 18.",explanationZh:"在英格蘭及威爾斯的持牌場所，合法出售酒精給一個人的最低年齡為18歲。",unitId:8}
+];
+
+// ═══════════════════════════════════════════
 // QUIZ QUESTIONS DATABASE
 // ═══════════════════════════════════════════
 const ALL_QUESTIONS = [
   // UNIT 1 - APLH Overview
-  {unit:1,q:"How many questions are in the APLH exam?",qZh:"APLH考試有多少道題目？",options:["30","40","50","60"],correct:1,explanation:"The APLH exam consists of 40 multiple choice questions. You need 30/40 (75%) to pass.",explanationZh:"APLH考試由40道選擇題組成。需要答對30/40（75%）才能合格。",unitId:1},
-  {unit:1,q:"What is the pass mark for the APLH exam?",qZh:"APLH考試的合格分數是多少？",options:["60% (24/40)","70% (28/40)","75% (30/40)","80% (32/40)"],correct:2,explanation:"The pass mark is 75% — you need to correctly answer 30 out of 40 questions.",explanationZh:"合格分數為75%——需要答對40道題中的30道。",unitId:1},
+  {unit:1,q:"How many questions are in the APLH exam?",qZh:"APLH考試有多少道題目？",options:["30","40","50","60"],correct:1,explanation:"The APLH exam consists of 40 multiple choice questions. You need to correctly answer 28 out of 40 (70%) to pass.",explanationZh:"APLH考試由40道選擇題組成。需要答對28/40（70%）才能合格。",unitId:1},
+  {unit:1,q:"What is the pass mark for the APLH exam?",qZh:"APLH考試的合格分數是多少？",options:["60% (24/40)","70% (28/40)","75% (30/40)","80% (32/40)"],correct:1,explanation:"The pass mark is 70% — you need to correctly answer 28 out of 40 questions to pass the BIIAB APLH exam.",explanationZh:"合格分數為70%——需要答對40道題中的28道才能通過BIIAB APLH考試。",unitId:1},
 
   // UNIT 2 - Licensing Act 2003
   {unit:2,q:"The Licensing Act 2003 applies to which areas of the UK?",qZh:"2003年授權法適用於英國哪些地區？",options:["England only","England, Wales and Scotland","England and Wales only","The whole of the UK"],correct:2,explanation:"The Licensing Act 2003 applies to England and Wales only. Scotland and Northern Ireland have their own separate licensing legislation.",explanationZh:"2003年授權法只適用於英格蘭及威爾斯。蘇格蘭和北愛爾蘭有各自獨立的授權立法。",unitId:2},
@@ -576,6 +638,7 @@ function showHomeTab(tab, el){
   el.classList.add('active');
   document.getElementById('home-notes').style.display = tab==='notes'?'block':'none';
   document.getElementById('home-quiz').style.display = tab==='quiz'?'block':'none';
+  document.getElementById('home-mock').style.display = tab==='mock'?'block':'none';
 }
 
 function renderUnitList(){
@@ -628,6 +691,22 @@ function toggleNotesLang(){
 }
 
 // ═══════════════════════════════════════════
+// MOCK EXAM
+// ═══════════════════════════════════════════
+let isMockExam = false;
+
+function startMockExam(){
+  isMockExam = true;
+  const shuffled = [...MOCK_QUESTIONS].sort(()=>Math.random()-0.5);
+  quizQuestions = shuffled;
+  quizIndex = 0;
+  quizAnswers = [];
+  quizLangZh = false;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+// ═══════════════════════════════════════════
 // QUIZ
 // ═══════════════════════════════════════════
 function renderTopicGrid(){
@@ -648,6 +727,7 @@ function getSelectedUnits(){
 }
 
 function startQuiz(){
+  isMockExam = false;
   const n = parseInt(document.getElementById('q-count').value);
   const selectedUnits = getSelectedUnits();
   if(selectedUnits.length===0){alert('Please select at least one topic.');return;}
@@ -736,14 +816,19 @@ function showResults(){
   const correct = quizAnswers.filter(a=>a.correct).length;
   const total = quizAnswers.length;
   const pct = Math.round(correct/total*100);
-  const pass = pct >= 75;
+  const passThreshold = isMockExam ? 70 : 70;
+  const pass = pct >= passThreshold;
+  const modeLabel = isMockExam ? 'Mock Exam Complete' : 'Quiz Complete';
+  const passTarget = isMockExam ? '28/40 (70%)' : `${Math.ceil(total*0.7)}/${total} (70%)`;
   let h = `
-    <div class="result-eyebrow">Quiz Complete</div>
+    <div class="result-eyebrow">${modeLabel}</div>
     <div class="result-title">${pass?'Well done!':'Keep going!'}</div>
     <div class="result-score">${correct}/${total}</div>
-    <div class="result-sub">${pct}% — ${pass?'PASS ✓':'Not yet — aim for 75%'}</div>
-    <div class="result-list">
-  `;
+    <div class="result-sub">${pct}% — ${pass?'PASS ✓':`Not yet — aim for ${passTarget}`}</div>`;
+  if(isMockExam){
+    h += `<div style="background:${pass?'var(--correct-bg)':'var(--wrong-bg)'};border-left:3px solid ${pass?'var(--correct)':'var(--wrong)'};padding:10px 14px;margin-bottom:1rem;font-size:13px;font-weight:600;color:${pass?'var(--correct)':'var(--wrong)'}">${pass?'✅ PASS — You scored '+correct+'/40. Well done!':'❌ FAIL — You scored '+correct+'/40. You need 28/40 (70%) to pass.'}</div>`;
+  }
+  h += `<div class="result-list">`;
   quizAnswers.forEach((a,i)=>{
     const icon = a.correct ? '✓' : '✗';
     const cls = a.correct ? 'result-item-correct' : 'result-item-wrong';
